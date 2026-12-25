@@ -73,7 +73,7 @@ footer { padding: 20px 0 32px; color: var(--quiet); font-size: 17px; }
 
 .reply { display: grid; gap: 10px; max-width: 34em; overflow-wrap: anywhere; }
 .kind { color: var(--green); font-size: 18px; }
-.kind.missing { color: var(--bad); }
+.kind.missing { color: var(--quiet); }
 .reply code, .reply pre { font: 15px/1.5 ui-monospace, Menlo, monospace; background: var(--soft); border-radius: 5px; }
 .reply code { padding: 1px 5px; }
 .reply pre { margin: 0; padding: 10px 12px; overflow-x: auto; }

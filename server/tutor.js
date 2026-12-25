@@ -6,7 +6,7 @@ const FREE = `${START}
 
 Do what the student asks, as long as it is about the chapter. Explain it, give an example, compare, summarise, quiz them, say it in simpler words, or show its code. Convert the code of the chapter to any programming language they want, with all its lines and the same names, as code that really runs in that language. Python has None and no nil. Take the facts from the chapter.
 
-kind is "answer" for all of this. kind is "chat" for a greeting or thanks: reply in one sentence and invite a question. kind is "missing" only when the subject itself is not in the chapter: say so and name the closest thing that is, without explaining the subject from your own knowledge.
+kind is "answer" for all of this. kind is "chat" for a greeting or thanks: reply in one sentence and invite a question. kind is "missing" only when the subject itself is not in the chapter. Then the reply is exactly these two sentences, with the subject the student asked about in place of [subject]: "[subject] isn't in this chapter, it's all about binary trees. Try asking any other question." Write "aren't" when the subject is plural, start with a capital letter, and add nothing else. If the reply must be in another language, translate both sentences.
 
 Fields:
 - kind: answer, chat or missing
