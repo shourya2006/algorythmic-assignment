@@ -67,8 +67,8 @@ I decided how the tutor should work, and Claude Code wrote the code from those d
 
 **What Claude Code did**
 
-- Wrote the code in my coding style and drafted the 20 tests
-- Ran the tests, read the replies and fixed what went wrong
+- Helped me write the code where I stucked and drafted the 20 tests
+- Fine-tuned the application a bit and provided ideas to make the application better.
 
 **AI inside the app**
 
