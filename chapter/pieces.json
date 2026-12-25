@@ -1,0 +1,1152 @@
+[
+  {
+    "id": "text-0",
+    "kind": "text",
+    "title": "Chapter 6 Binary Trees",
+    "section": "Chapter 6 Binary Trees",
+    "text": "This chapter introduces one of the most fundamental structures in computer science: binary trees. The use of the word tree here comes from the fact that, when we draw them, the resultant drawing often resembles the trees found in a forest. There are many ways of ways of defining binary trees. Mathematically, a binary tree is a connected, undirected, finite graph with no cycles, and no vertex of degree greater than three.",
+    "boxes": [
+      {
+        "page": 133,
+        "top": 33.7,
+        "bottom": 46.6
+      }
+    ]
+  },
+  {
+    "id": "text-1",
+    "kind": "text",
+    "title": "Chapter 6 Binary Trees",
+    "section": "Chapter 6 Binary Trees",
+    "text": "For most computer science applications, binary trees are rooted: A special node, r, of degree at most two is called the root of the tree. For every node, u ≠ r, the second node on the path from u to r is called the parent of u. Each of the other nodes adjacent to u is called a child of u. Most of the binary trees we are interested in are ordered, so we distinguish between the left child and right child of u.\nIn illustrations, binary trees are usually drawn from the root downward, with the root at the top of the drawing and the left and right children respectively given by left and right positions in the drawing (Figure 6.1). For example, Figure 6.2.a shows a binary tree with nine nodes.",
+    "boxes": [
+      {
+        "page": 133,
+        "top": 46.9,
+        "bottom": 68.7
+      }
+    ]
+  },
+  {
+    "id": "text-2",
+    "kind": "text",
+    "title": "Chapter 6 Binary Trees",
+    "section": "Chapter 6 Binary Trees",
+    "text": "Because binary trees are so important, a certain terminology has developed for them: The depth of a node, u, in a binary tree is the length of the path from u to the root of the tree. If a node, w, is on the path from u to r, then w is called an ancestor of u and u a descendant of w. The subtree of a node, u, is the binary tree that is rooted at u and contains all of u’s descendants. The height of a node, u, is the length of the longest path from u to one of its descendants. The height of a tree is the height of its root. A node, u, is a leaf if it has no children.",
+    "boxes": [
+      {
+        "page": 133,
+        "top": 68.9,
+        "bottom": 86.2
+      }
+    ]
+  },
+  {
+    "id": "figure-6.1",
+    "kind": "diagram",
+    "title": "Figure 6.1",
+    "section": "Chapter 6 Binary Trees",
+    "text": "This figure shows four circles connected by black lines to illustrate a node u in a binary tree. The circle labeled u sits in the middle. Directly above it is a circle labeled u.parent, connected to u by a vertical line. Below u, two lines branch out to its children. The line going down and to the left joins u to the circle labeled u.left. The line going down and to the right joins u to the circle labeled u.right.",
+    "boxes": [
+      {
+        "page": 134,
+        "top": 15.5,
+        "bottom": 37.3
+      }
+    ],
+    "caption": "Figure 6.1: The parent, left child, and right child of the node u in a BinaryTree.",
+    "facts": "The tree: u has left child u.left and right child u.right; u.parent has left child u.",
+    "image": "figures/6.1.webp",
+    "model": "gemini-helium"
+  },
+  {
+    "id": "figure-6.2",
+    "kind": "diagram",
+    "title": "Figure 6.2",
+    "section": "Chapter 6 Binary Trees",
+    "text": "This figure shows two versions of the same binary tree, each with its top circle labeled r. In part (a), there are nine black circles connected by black lines to represent the real nodes. In part (b), the same nine black circles and black lines are shown, along with ten grey squares added to represent the external nodes. Grey lines connect these grey squares to the open child positions of the black circles.",
+    "boxes": [
+      {
+        "page": 134,
+        "top": 53.7,
+        "bottom": 77.2
+      }
+    ],
+    "caption": "Figure 6.2: A binary tree with (a) nine real nodes and (b) ten external nodes.",
+    "facts": "",
+    "image": "figures/6.2.webp",
+    "model": "gemini-helium"
+  },
+  {
+    "id": "text-5",
+    "kind": "text",
+    "title": "Chapter 6 Binary Trees",
+    "section": "Chapter 6 Binary Trees",
+    "text": "We sometimes think of the tree as being augmented with external nodes. Any node that does not have a left child has an external node as its left child, and, correspondingly, any node that does not have a right child has an external node as its right child (see Figure 6.2.b). It is easy to verify, by induction, that a binary tree with n ≥ 1 real nodes has n + 1 external nodes.",
+    "boxes": [
+      {
+        "page": 135,
+        "top": 8.6,
+        "bottom": 21.5
+      }
+    ]
+  },
+  {
+    "id": "text-6",
+    "kind": "text",
+    "title": "6.1 BinaryTree: A Basic Binary Tree",
+    "section": "6.1 BinaryTree: A Basic Binary Tree",
+    "text": "The simplest way to represent a node, u, in a binary tree is to explicitly store the (at most three) neighbours of u:",
+    "boxes": [
+      {
+        "page": 135,
+        "top": 29.6,
+        "bottom": 33.9
+      }
+    ]
+  },
+  {
+    "id": "code-7",
+    "kind": "code",
+    "title": "class BTNode",
+    "section": "6.1 BinaryTree: A Basic Binary Tree",
+    "text": "class BTNode<Node extends BTNode<Node>> {\n  Node left;\n  Node right;\n  Node parent;\n}",
+    "boxes": [
+      {
+        "page": 135,
+        "top": 37.5,
+        "bottom": 47.1
+      }
+    ],
+    "lead": "The simplest way to represent a node, u, in a binary tree is to explicitly store the (at most three) neighbours of u:"
+  },
+  {
+    "id": "text-8",
+    "kind": "text",
+    "title": "6.1 BinaryTree: A Basic Binary Tree",
+    "section": "6.1 BinaryTree: A Basic Binary Tree",
+    "text": "When one of these three neighbours is not present, we set it to nil. In this way, both external nodes of the tree and the parent of the root correspond to the value nil.\nThe binary tree itself can then be represented by a reference to its root node, r:",
+    "boxes": [
+      {
+        "page": 135,
+        "top": 49.6,
+        "bottom": 60.4
+      }
+    ]
+  },
+  {
+    "id": "code-9",
+    "kind": "code",
+    "title": "Node r",
+    "section": "6.1 BinaryTree: A Basic Binary Tree",
+    "text": "Node r;",
+    "boxes": [
+      {
+        "page": 135,
+        "top": 64,
+        "bottom": 66.2
+      }
+    ],
+    "lead": "The binary tree itself can then be represented by a reference to its root node, r:"
+  },
+  {
+    "id": "text-10",
+    "kind": "text",
+    "title": "6.1 BinaryTree: A Basic Binary Tree",
+    "section": "6.1 BinaryTree: A Basic Binary Tree",
+    "text": "We can compute the depth of a node, u, in a binary tree by counting the number of steps on the path from u to the root:",
+    "boxes": [
+      {
+        "page": 135,
+        "top": 68.7,
+        "bottom": 73
+      }
+    ]
+  },
+  {
+    "id": "code-11",
+    "kind": "code",
+    "title": "depth(u)",
+    "section": "6.1 BinaryTree: A Basic Binary Tree",
+    "text": "int depth(Node u) {\n  int d = 0;\n  while (u != r) {\n    u = u.parent;\n    d++;\n  }\n  return d;\n}",
+    "boxes": [
+      {
+        "page": 135,
+        "top": 76.6,
+        "bottom": 86.2
+      },
+      {
+        "page": 136,
+        "top": 8.6,
+        "bottom": 14.5
+      }
+    ],
+    "lead": "We can compute the depth of a node, u, in a binary tree by counting the number of steps on the path from u to the root:"
+  },
+  {
+    "id": "text-12",
+    "kind": "text",
+    "title": "6.1.1 Recursive Algorithms",
+    "section": "6.1.1 Recursive Algorithms",
+    "text": "Using recursive algorithms makes it very easy to compute facts about binary trees. For example, to compute the size of (number of nodes in) a binary tree rooted at node u, we recursively compute the sizes of the two subtrees rooted at the children of u, sum up these sizes, and add one:",
+    "boxes": [
+      {
+        "page": 136,
+        "top": 21.8,
+        "bottom": 30.4
+      }
+    ]
+  },
+  {
+    "id": "code-13",
+    "kind": "code",
+    "title": "size(u)",
+    "section": "6.1.1 Recursive Algorithms",
+    "text": "int size(Node u) {\n  if (u == nil) return 0;\n  return 1 + size(u.left) + size(u.right);\n}",
+    "boxes": [
+      {
+        "page": 136,
+        "top": 33.6,
+        "bottom": 41.3
+      }
+    ],
+    "lead": "ut binary trees. For example, to compute the size of (number of nodes in) a binary tree rooted at node u, we recursively compute the sizes of the two subtrees rooted at the children of u, sum up these sizes, and add one:"
+  },
+  {
+    "id": "text-14",
+    "kind": "text",
+    "title": "6.1.1 Recursive Algorithms",
+    "section": "6.1.1 Recursive Algorithms",
+    "text": "To compute the height of a node u, we can compute the height of u’s two subtrees, take the maximum, and add one:",
+    "boxes": [
+      {
+        "page": 136,
+        "top": 43.3,
+        "bottom": 47.6
+      }
+    ]
+  },
+  {
+    "id": "code-15",
+    "kind": "code",
+    "title": "height(u)",
+    "section": "6.1.1 Recursive Algorithms",
+    "text": "int height(Node u) {\n  if (u == nil) return -1;\n  return 1 + max(height(u.left), height(u.right));\n}",
+    "boxes": [
+      {
+        "page": 136,
+        "top": 50.8,
+        "bottom": 58.5
+      }
+    ],
+    "lead": "To compute the height of a node u, we can compute the height of u’s two subtrees, take the maximum, and add one:"
+  },
+  {
+    "id": "text-16",
+    "kind": "text",
+    "title": "6.1.2 Traversing Binary Trees",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "The two algorithms from the previous section both use recursion to visit all the nodes in a binary tree. Each of them visits the nodes of the binary tree in the same order as the following code:",
+    "boxes": [
+      {
+        "page": 136,
+        "top": 65.8,
+        "bottom": 72.3
+      }
+    ]
+  },
+  {
+    "id": "code-17",
+    "kind": "code",
+    "title": "traverse(u)",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "void traverse(Node u) {\n  if (u == nil) return;\n  traverse(u.left);\n  traverse(u.right);\n}",
+    "boxes": [
+      {
+        "page": 136,
+        "top": 75.4,
+        "bottom": 85
+      }
+    ],
+    "lead": "The two algorithms from the previous section both use recursion to visit all the nodes in a binary tree. Each of them visits the nodes of the binary tree in the same order as the following code:"
+  },
+  {
+    "id": "text-18",
+    "kind": "text",
+    "title": "6.1.2 Traversing Binary Trees",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "Using recursion this way produces very short, simple code, but it can also be problematic. The maximum depth of the recursion is given by the maximum depth of a node in the binary tree, i.e., the tree’s height. If the height of the tree is very large, then this recursion could very well use more stack space than is available, causing a crash.",
+    "boxes": [
+      {
+        "page": 137,
+        "top": 8.6,
+        "bottom": 19.4
+      }
+    ]
+  },
+  {
+    "id": "text-19",
+    "kind": "text",
+    "title": "6.1.2 Traversing Binary Trees",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "To traverse a binary tree without recursion, you can use an algorithm that relies on where it came from to determine where it will go next. See Figure 6.3. If we arrive at a node u from u.parent, then the next thing to do is to visit u.left. If we arrive at u from u.left, then the next thing to do is to visit u.right. If we arrive at u from u.right, then we are done visiting u’s subtree, and so we return to u.parent. The following code implements this idea, with code included for handling the cases where any of u.left, u.right, or u.parent is nil:",
+    "boxes": [
+      {
+        "page": 137,
+        "top": 19.5,
+        "bottom": 36.7
+      }
+    ]
+  },
+  {
+    "id": "code-20",
+    "kind": "code",
+    "title": "traverse2()",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "void traverse2() {\n  Node u = r, prev = nil, next;\n  while (u != nil) {\n    if (prev == u.parent) {\n      if (u.left != nil) next = u.left;\n      else if (u.right != nil) next = u.right;\n      else next = u.parent;\n    } else if (prev == u.left) {\n      if (u.right != nil) next = u.right;\n      else next = u.parent;\n    } else {\n      next = u.parent;\n    }\n    prev = u;\n    u = next;\n  }\n}",
+    "boxes": [
+      {
+        "page": 137,
+        "top": 40.6,
+        "bottom": 72.2
+      }
+    ],
+    "lead": "at u from u.right, then we are done visiting u’s subtree, and so we return to u.parent. The following code implements this idea, with code included for handling the cases where any of u.left, u.right, or u.parent is nil:"
+  },
+  {
+    "id": "text-21",
+    "kind": "text",
+    "title": "6.1.2 Traversing Binary Trees",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "The same facts that can be computed with recursive algorithms can also be computed in this way, without recursion. For example, to compute the size of the tree we keep a counter, n, and increment n whenever visiting a node for the first time:",
+    "boxes": [
+      {
+        "page": 137,
+        "top": 74.9,
+        "bottom": 83.6
+      }
+    ]
+  },
+  {
+    "id": "figure-6.3",
+    "kind": "diagram",
+    "title": "Figure 6.3",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "The left side shows node u with left child u.left and right child u.right. Node u.parent has u as its left child. Three green arrows show the path at u: one goes down from u.parent toward u.left, one curves from u.left to u.right, and one goes up from u.right toward u.parent. The right side shows a larger tree with root r. A green line starts left of r, traces around the outside of the tree, and ends pointing up right of r.",
+    "boxes": [
+      {
+        "page": 138,
+        "top": 7.2,
+        "bottom": 32.2
+      }
+    ],
+    "caption": "Figure 6.3: The three cases that occur at node u when traversing a binary tree non-recursively, and the resultant traversal of the tree.",
+    "facts": "The tree: u has left child u.left and right child u.right; u.parent has left child u; green line: u.left to u.right.",
+    "image": "figures/6.3.webp",
+    "model": "gemini-helium"
+  },
+  {
+    "id": "code-23",
+    "kind": "code",
+    "title": "size2()",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "int size2() {\n  Node u = r, prev = nil, next;\n  int n = 0;\n  while (u != nil) {\n    if (prev == u.parent) {\n      n++;\n      if (u.left != nil) next = u.left;\n      else if (u.right != nil) next = u.right;\n      else next = u.parent;\n    } else if (prev == u.left) {\n      if (u.right != nil) next = u.right;\n      else next = u.parent;\n    } else {\n      next = u.parent;\n    }\n    prev = u;\n    u = next;\n  }\n  return n;\n}",
+    "boxes": [
+      {
+        "page": 138,
+        "top": 37.3,
+        "bottom": 74.5
+      }
+    ],
+    "lead": "n be computed with recursive algorithms can also be computed in this way, without recursion. For example, to compute the size of the tree we keep a counter, n, and increment n whenever visiting a node for the first time:"
+  },
+  {
+    "id": "text-24",
+    "kind": "text",
+    "title": "6.1.2 Traversing Binary Trees",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "In some implementations of binary trees, the parent field is not used. When this is the case, a non-recursive implementation is still possible, but the implementation has to use a List (or Stack) to keep track of the path from the current node to the root.",
+    "boxes": [
+      {
+        "page": 138,
+        "top": 77.5,
+        "bottom": 86.2
+      }
+    ]
+  },
+  {
+    "id": "figure-6.4",
+    "kind": "diagram",
+    "title": "Figure 6.4",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "The figure shows a binary tree made of circles joined by black lines, with the top circle labeled `r`. The circles are arranged in four levels from top to bottom. A green line starts at the top circle and curves back and forth down the tree. It passes through each level from left to right, looping back to the left side to reach the next row. It ends with an arrow just past the right circle on the bottom level.",
+    "boxes": [
+      {
+        "page": 139,
+        "top": 7.2,
+        "bottom": 31.6
+      }
+    ],
+    "caption": "Figure 6.4: During a breadth-first traversal, the nodes of a binary tree are visited level-by-level, and left-to-right within each level.",
+    "facts": "",
+    "image": "figures/6.4.webp",
+    "model": "gemini-helium"
+  },
+  {
+    "id": "text-26",
+    "kind": "text",
+    "title": "6.1.2 Traversing Binary Trees",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "A special kind of traversal that does not fit the pattern of the above functions is the breadth-first traversal. In a breadth-first traversal, the nodes are visited level-by-level starting at the root and moving down, visiting the nodes at each level from left to right (see Figure 6.4). This is similar to the way that we would read a page of English text. Breadth-first traversal is implemented using a queue, q, that initially contains only the root, r. At each step, we extract the next node, u, from q, process u and add u.left and u.right (if they are non-nil) to q:",
+    "boxes": [
+      {
+        "page": 139,
+        "top": 37.5,
+        "bottom": 54.7
+      }
+    ]
+  },
+  {
+    "id": "code-27",
+    "kind": "code",
+    "title": "bfTraverse()",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "void bfTraverse() {\n  Queue<Node> q = new LinkedList<Node>();\n  if (r != nil) q.add(r);\n  while (!q.isEmpty()) {\n    Node u = q.remove();\n    if (u.left != nil) q.add(u.left);\n    if (u.right != nil) q.add(u.right);\n  }\n}",
+    "boxes": [
+      {
+        "page": 139,
+        "top": 63.9,
+        "bottom": 80.9
+      }
+    ],
+    "lead": "text. Breadth-first traversal is implemented using a queue, q, that initially contains only the root, r. At each step, we extract the next node, u, from q, process u and add u.left and u.right (if they are non-nil) to q:"
+  },
+  {
+    "id": "figure-6.5",
+    "kind": "diagram",
+    "title": "Figure 6.5",
+    "section": "6.1.2 Traversing Binary Trees",
+    "text": "This figure shows a binary search tree made of numbered circles. Circle 7 is at the top and connects to 3 on the left and 11 on the right. Circle 3 joins 1 on the left and 5 on the right. Circle 5 joins 4 on the left and 6 on the right. Circle 11 joins 9 on the left and 13 on the right. Circle 9 joins 8 on the left. Circle 13 joins 12 on the left and 14 on the right.",
+    "boxes": [
+      {
+        "page": 140,
+        "top": 7.2,
+        "bottom": 33.6
+      }
+    ],
+    "caption": "Figure 6.5: A binary search tree.",
+    "facts": "The tree: 3 has left child 1 and right child 5; 7 has left child 3 and right child 11; 11 has left child 9 and right child 13; 9 has left child 8; 13 has left child 12 and right child 14; 5 has left child 4 and right child 6.",
+    "image": "figures/6.5.webp",
+    "model": "gemini-helium"
+  },
+  {
+    "id": "text-29",
+    "kind": "text",
+    "title": "6.2 BinarySearchTree: An Unbalanced Binary Search Tree",
+    "section": "6.2 BinarySearchTree: An Unbalanced Binary Search Tree",
+    "text": "A BinarySearchTree is a special kind of binary tree in which each node, u, also stores a data value, u.x, from some total order. The data values in a binary search tree obey the binary search tree property: For a node, u, every data value stored in the subtree rooted at u.left is less than u.x and every data value stored in the subtree rooted at u.right is greater than u.x. An example of a BinarySearchTree is shown in Figure 6.5.",
+    "boxes": [
+      {
+        "page": 140,
+        "top": 42.9,
+        "bottom": 55.9
+      }
+    ]
+  },
+  {
+    "id": "text-30",
+    "kind": "text",
+    "title": "6.2.1 Searching",
+    "section": "6.2.1 Searching",
+    "text": "The binary search tree property is extremely useful because it allows us to quickly locate a value, x, in a binary search tree. To do this we start searching for x at the root, r. When examining a node, u, there are three cases:\n1. If x < u.x, then the search proceeds to u.left;\n2. If x > u.x, then the search proceeds to u.right;\n3. If x = u.x, then we have found the node u containing x.\nThe search terminates when Case 3 occurs or when u = nil. In the former case, we found x. In the latter case, we conclude that x is not in the binary search tree.",
+    "boxes": [
+      {
+        "page": 140,
+        "top": 62,
+        "bottom": 86.2
+      },
+      {
+        "page": 141,
+        "top": 8.6,
+        "bottom": 10.8
+      }
+    ]
+  },
+  {
+    "id": "code-31",
+    "kind": "code",
+    "title": "findEQ(x)",
+    "section": "6.2.1 Searching",
+    "text": "T findEQ(T x) {\n  Node u = r;\n  while (u != nil) {\n    int comp = compare(x, u.x);\n    if (comp < 0)\n      u = u.left;\n    else if (comp > 0)\n      u = u.right;\n    else\n      return u.x;\n  }\n  return null;\n}",
+    "boxes": [
+      {
+        "page": 141,
+        "top": 14.2,
+        "bottom": 38.5
+      }
+    ],
+    "lead": "The search terminates when Case 3 occurs or when u = nil. In the former case, we found x. In the latter case, we conclude that x is not in the binary search tree."
+  },
+  {
+    "id": "text-32",
+    "kind": "text",
+    "title": "6.2.1 Searching",
+    "section": "6.2.1 Searching",
+    "text": "Two examples of searches in a binary search tree are shown in Figure 6.6. As the second example shows, even if we don’t find x in the tree, we still gain some valuable information. If we look at the last node, u, at which Case 1 occurred, we see that u.x is the smallest value in the tree that is greater than x. Similarly, the last node at which Case 2 occurred contains the largest value in the tree that is less than x. Therefore, by keeping track of the last node, z, at which Case 1 occurs, a BinarySearchTree can implement the find(x) operation that returns the smallest value stored in the tree that is greater than or equal to x:",
+    "boxes": [
+      {
+        "page": 141,
+        "top": 40.9,
+        "bottom": 60.3
+      }
+    ]
+  },
+  {
+    "id": "code-33",
+    "kind": "code",
+    "title": "find(x)",
+    "section": "6.2.1 Searching",
+    "text": "T find(T x) {\n  Node w = r, z = nil;\n  while (w != nil) {\n    int comp = compare(x, w.x);\n    if (comp < 0) {\n      z = w;\n      w = w.left;\n    } else if (comp > 0) {\n      w = w.right;\n    } else {\n      return w.x;\n    }\n  }\n  return z == nil ? null : z.x;\n}",
+    "boxes": [
+      {
+        "page": 141,
+        "top": 63.7,
+        "bottom": 86.2
+      },
+      {
+        "page": 142,
+        "top": 37.5,
+        "bottom": 43.4
+      }
+    ],
+    "lead": "an x. Therefore, by keeping track of the last node, z, at which Case 1 occurs, a BinarySearchTree can implement the find(x) operation that returns the smallest value stored in the tree that is greater than or equal to x:"
+  },
+  {
+    "id": "figure-6.6",
+    "kind": "diagram",
+    "title": "Figure 6.6",
+    "section": "6.2.1 Searching",
+    "text": "The figure shows two identical binary search trees. In both, 7 joins 3 and 11. Circle 3 joins 1 and 5, and 5 joins 4 and 6. Circle 11 joins 9 and 13, 9 joins 8 on the left, and 13 joins 12 and 14. In (a), a green line goes from above 7 through 3 and 5 to 6. In (b), a green line goes from above 7 through 11 and 9, pointing to an empty space below and right of 9.",
+    "boxes": [
+      {
+        "page": 142,
+        "top": 7.2,
+        "bottom": 34.5
+      }
+    ],
+    "caption": "Figure 6.6: An example of (a) a successful search (for 6) and (b) an unsuccessful search (for 10) in a binary search tree.",
+    "facts": "Left tree: 3 has left child 1 and right child 5; 7 has left child 3 and right child 11; 11 has left child 9 and right child 13; 9 has left child 8; 13 has left child 12 and right child 14; 5 has left child 4 and right child 6; green line: 7 to 3 to 5 to 6.\nRight tree: 3 has left child 1 and right child 5; 7 has left child 3 and right child 11; 11 has left child 9 and right child 13; 9 has left child 8; 13 has left child 12 and right child 14; 5 has left child 4 and right child 6; green line: 7 to 11 to 9.",
+    "image": "figures/6.6.webp",
+    "model": "gemini-helium"
+  },
+  {
+    "id": "text-35",
+    "kind": "text",
+    "title": "6.2.2 Addition",
+    "section": "6.2.2 Addition",
+    "text": "To add a new value, x, to a BinarySearchTree, we first search for x. If we find it, then there is no need to insert it. Otherwise, we store x at a leaf child of the last node, p, encountered during the search for x. Whether the new node is the left or right child of p depends on the result of comparing x and p.x.",
+    "boxes": [
+      {
+        "page": 142,
+        "top": 52.1,
+        "bottom": 62.8
+      }
+    ]
+  },
+  {
+    "id": "code-36",
+    "kind": "code",
+    "title": "add(x)",
+    "section": "6.2.2 Addition",
+    "text": "boolean add(T x) {\n  Node p = findLast(x);\n  return addChild(p, newNode(x));\n}",
+    "boxes": [
+      {
+        "page": 142,
+        "top": 66.5,
+        "bottom": 74.2
+      }
+    ],
+    "lead": " is no need to insert it. Otherwise, we store x at a leaf child of the last node, p, encountered during the search for x. Whether the new node is the left or right child of p depends on the result of comparing x and p.x."
+  },
+  {
+    "id": "code-37",
+    "kind": "code",
+    "title": "findLast(x)",
+    "section": "6.2.2 Addition",
+    "text": "Node findLast(T x) {\n  Node w = r, prev = nil;\n  while (w != nil) {\n    prev = w;\n    int comp = compare(x, w.x);\n    if (comp < 0) {\n      w = w.left;\n    } else if (comp > 0) {\n      w = w.right;\n    } else {\n      return w;\n    }\n  }\n  return prev;\n}",
+    "boxes": [
+      {
+        "page": 142,
+        "top": 80.3,
+        "bottom": 86.2
+      },
+      {
+        "page": 143,
+        "top": 8.6,
+        "bottom": 31.1
+      }
+    ],
+    "lead": " is no need to insert it. Otherwise, we store x at a leaf child of the last node, p, encountered during the search for x. Whether the new node is the left or right child of p depends on the result of comparing x and p.x."
+  },
+  {
+    "id": "code-38",
+    "kind": "code",
+    "title": "addChild(p, u)",
+    "section": "6.2.2 Addition",
+    "text": "boolean addChild(Node p, Node u) {\n  if (p == nil) {\n    r = u;              // inserting into empty tree\n  } else {\n    int comp = compare(u.x, p.x);\n    if (comp < 0) {\n      p.left = u;\n    } else if (comp > 0) {\n      p.right = u;\n    } else {\n      return false;   // u.x is already in the tree\n    }\n    u.parent = p;\n  }\n  n++;\n  return true;\n}",
+    "boxes": [
+      {
+        "page": 143,
+        "top": 41.3,
+        "bottom": 73
+      }
+    ],
+    "lead": " is no need to insert it. Otherwise, we store x at a leaf child of the last node, p, encountered during the search for x. Whether the new node is the left or right child of p depends on the result of comparing x and p.x."
+  },
+  {
+    "id": "text-39",
+    "kind": "text",
+    "title": "6.2.2 Addition",
+    "section": "6.2.2 Addition",
+    "text": "An example is shown in Figure 6.7. The most time-consuming part of this process is the initial search for x, which takes an amount of time proportional to the height of the newly added node u. In the worst case, this is equal to the height of the BinarySearchTree.",
+    "boxes": [
+      {
+        "page": 143,
+        "top": 77.5,
+        "bottom": 86.2
+      }
+    ]
+  },
+  {
+    "id": "figure-6.7",
+    "kind": "diagram",
+    "title": "Figure 6.7",
+    "section": "6.2.2 Addition",
+    "text": "The figure shows two binary search trees. In both trees, 7 connects to 3 and 11. Circle 3 connects to 1 and 5, and 5 connects to 4 and 6. Circle 11 connects to 9 and 13, 9 connects to 8, and 13 connects to 12 and 14. In the left tree, a green arrow runs from 7 to 11, then 9, then 8, pointing below 8 to the right. In the right tree, 8.5 is added as the right child of 8.",
+    "boxes": [
+      {
+        "page": 144,
+        "top": 7.2,
+        "bottom": 31
+      }
+    ],
+    "caption": "Figure 6.7: Inserting the value 8.5 into a binary search tree.",
+    "facts": "Left tree: 3 has left child 1 and right child 5; 7 has left child 3 and right child 11; 11 has left child 9 and right child 13; 9 has left child 8; 13 has left child 12 and right child 14; 5 has left child 4 and right child 6; green line: 7 to 11 to 9 to 8.\nRight tree: 3 has left child 1 and right child 5; 7 has left child 3 and right child 11; 11 has left child 9 and right child 13; 9 has left child 8; 8 has right child 8.5; 13 has left child 12 and right child 14; 5 has left child 4 and right child 6.",
+    "image": "figures/6.7.webp",
+    "model": "gemini-helium"
+  },
+  {
+    "id": "text-41",
+    "kind": "text",
+    "title": "6.2.3 Removal",
+    "section": "6.2.3 Removal",
+    "text": "Deleting a value stored in a node, u, of a BinarySearchTree is a little more difficult. If u is a leaf, then we can just detach u from its parent. Even better: If u has only one child, then we can splice u from the tree by having u.parent adopt u’s child (see Figure 6.8):",
+    "boxes": [
+      {
+        "page": 144,
+        "top": 38.4,
+        "bottom": 47
+      }
+    ]
+  },
+  {
+    "id": "code-42",
+    "kind": "code",
+    "title": "splice(u)",
+    "section": "6.2.3 Removal",
+    "text": "void splice(Node u) {\n  Node s, p;\n  if (u.left != nil) {\n    s = u.left;\n  } else {\n    s = u.right;\n  }\n  if (u == r) {\n    r = s;\n    p = nil;\n  } else {\n    p = u.parent;\n    if (p.left == u) {\n      p.left = s;\n    } else {\n      p.right = s;\n    }\n  }\n  if (s != nil) {\n    s.parent = p;\n  }\n  n--;\n}",
+    "boxes": [
+      {
+        "page": 144,
+        "top": 50.8,
+        "bottom": 86.2
+      },
+      {
+        "page": 145,
+        "top": 30.7,
+        "bottom": 38.4
+      }
+    ],
+    "lead": "rchTree is a little more difficult. If u is a leaf, then we can just detach u from its parent. Even better: If u has only one child, then we can splice u from the tree by having u.parent adopt u’s child (see Figure 6.8):"
+  },
+  {
+    "id": "figure-6.8",
+    "kind": "diagram",
+    "title": "Figure 6.8",
+    "section": "6.2.3 Removal",
+    "text": "The figure shows a tree rooted at 7, which joins to 3 on the left and 11 on the right. Circle 3 joins to 1 and 5, and 5 joins to 4. A grey line from 5 to 6 shows the removed link to the leaf 6. On the right, 11 joins to 13, which joins to 12 and 14. Grey lines from 11 to 9 and from 9 to 8 show the removed node 9. A curved black line joins 11 directly to 8 instead.",
+    "boxes": [
+      {
+        "page": 145,
+        "top": 7.2,
+        "bottom": 27.4
+      }
+    ],
+    "caption": "Figure 6.8: Removing a leaf (6) or a node with only one child (9) is easy.",
+    "facts": "The tree: 3 has left child 1 and right child 5; 7 has left child 3 and right child 11; 11 has left child 8 and right child 13; 13 has left child 12 and right child 14; 5 has left child 4; grey removed links: 11 to 9, 9 to 8, 5 to 6.",
+    "image": "figures/6.8.webp",
+    "model": "gemini-helium"
+  },
+  {
+    "id": "text-44",
+    "kind": "text",
+    "title": "6.2.3 Removal",
+    "section": "6.2.3 Removal",
+    "text": "Things get tricky, though, when u has two children. In this case, the simplest thing to do is to find a node, w, that has less than two children and such that w.x can replace u.x. To maintain the binary search tree property, the value w.x should be close to the value of u.x. For example, choosing w such that w.x is the smallest value greater than u.x will work. Finding the node w is easy; it is the smallest value in the subtree rooted at u.right. This node can be easily removed because it has no left child (see Figure 6.9).",
+    "boxes": [
+      {
+        "page": 145,
+        "top": 41.3,
+        "bottom": 58.6
+      }
+    ]
+  },
+  {
+    "id": "code-45",
+    "kind": "code",
+    "title": "remove(u)",
+    "section": "6.2.3 Removal",
+    "text": "void remove(Node u) {\n  if (u.left == nil || u.right == nil) {\n    splice(u);\n  } else {\n    Node w = u.right;\n    while (w.left != nil)\n      w = w.left;\n    u.x = w.x;\n    splice(w);\n  }\n}",
+    "boxes": [
+      {
+        "page": 145,
+        "top": 62.8,
+        "bottom": 83.4
+      }
+    ],
+    "lead": " w.x is the smallest value greater than u.x will work. Finding the node w is easy; it is the smallest value in the subtree rooted at u.right. This node can be easily removed because it has no left child (see Figure 6.9)."
+  },
+  {
+    "id": "figure-6.9",
+    "kind": "diagram",
+    "title": "Figure 6.9",
+    "section": "6.2.3 Removal",
+    "text": "This figure shows two trees. In the left tree, 7 is joined to 3 and 11. Circle 3 is joined to 1 and 5, while 5 is joined to 4 and 6. Circle 11 is joined to 9 and 13, 9 is joined to 8, and 13 is joined to 12 and 14. A green arrow goes from 12 to 11 to show 12 replacing 11. In the right tree, 12 now replaces 11 and is joined to 7, 9, and 13, leaving an empty grey circle under 13.",
+    "boxes": [
+      {
+        "page": 146,
+        "top": 7.2,
+        "bottom": 27.4
+      }
+    ],
+    "caption": "Figure 6.9: Deleting a value (11) from a node, u, with two children is done by replacing u’s value with the smallest value in the right subtree of u.",
+    "facts": "The tree: 3 has left child 1 and right child 5; 7 has left child 3 and right child 11; 11 has left child 9 and right child 13; 9 has left child 8; 13 has left child 12 and right child 14; 14 has right child 14; 14 has left child 14; 13 has right child 14; 12 has left child 9 and right child 13; 7 has left child 3 and right child 12; 3 has left child 1 and right child 5; 5 has left child 4 and right child 6; 9 has left child 8; 5 has left child 4 and right child 6; green line: 12 to 11.",
+    "image": "figures/6.9.webp",
+    "model": "gemini-helium"
+  },
+  {
+    "id": "text-47",
+    "kind": "text",
+    "title": "6.2.4 Summary",
+    "section": "6.2.4 Summary",
+    "text": "The find(x), add(x), and remove(x) operations in a BinarySearchTree each involve following a path from the root of the tree to some node in the tree. Without knowing more about the shape of the tree it is difficult to say much about the length of this path, except that it is less than n, the number of nodes in the tree. The following (unimpressive) theorem summarizes the performance of the BinarySearchTree data structure:\nTheorem 6.1. BinarySearchTree implements the SSet interface and supports the operations add(x), remove(x), and find(x) in O(n) time per operation.",
+    "boxes": [
+      {
+        "page": 146,
+        "top": 34.5,
+        "bottom": 55
+      }
+    ]
+  },
+  {
+    "id": "text-48",
+    "kind": "text",
+    "title": "6.2.4 Summary",
+    "section": "6.2.4 Summary",
+    "text": "Theorem 6.1 compares poorly with Theorem 4.1, which shows that the SkiplistSSet structure can implement the SSet interface with O(log n) expected time per operation. The problem with the BinarySearchTree structure is that it can become unbalanced. Instead of looking like the tree in Figure 6.5 it can look like a long chain of n nodes, all but the last having exactly one child.",
+    "boxes": [
+      {
+        "page": 146,
+        "top": 56,
+        "bottom": 68.9
+      }
+    ]
+  },
+  {
+    "id": "text-49",
+    "kind": "text",
+    "title": "6.2.4 Summary",
+    "section": "6.2.4 Summary",
+    "text": "There are a number of ways of avoiding unbalanced binary search trees, all of which lead to data structures that have O(log n) time operations. In Chapter 7 we show how O(log n) expected time operations can be achieved with randomization. In Chapter 8 we show how O(log n) amortized time operations can be achieved with partial rebuilding operations. In Chapter 9 we show how O(log n) worst-case time operations can be achieved by simulating a tree that is not binary: one in which nodes can have up to four children.",
+    "boxes": [
+      {
+        "page": 146,
+        "top": 68.9,
+        "bottom": 86.2
+      }
+    ]
+  },
+  {
+    "id": "text-50",
+    "kind": "text",
+    "title": "6.3 Discussion and Exercises",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Binary trees have been used to model relationships for thousands of years. One reason for this is that binary trees naturally model (pedigree) family trees. These are the family trees in which the root is a person, the left and right children are the person’s parents, and so on, recursively. In more recent centuries binary trees have also been used to model species trees in biology, where the leaves of the tree represent extant species and the internal nodes of the tree represent speciation events in which two populations of a single species evolve into two separate species.",
+    "boxes": [
+      {
+        "page": 147,
+        "top": 12.9,
+        "bottom": 30.1
+      }
+    ]
+  },
+  {
+    "id": "text-51",
+    "kind": "text",
+    "title": "6.3 Discussion and Exercises",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Binary search trees appear to have been discovered independently by several groups in the 1950s [48, Section 6.2.2]. Further references to specific kinds of binary search trees are provided in subsequent chapters.",
+    "boxes": [
+      {
+        "page": 147,
+        "top": 30.1,
+        "bottom": 36.6
+      }
+    ]
+  },
+  {
+    "id": "text-52",
+    "kind": "text",
+    "title": "6.3 Discussion and Exercises",
+    "section": "6.3 Discussion and Exercises",
+    "text": "When implementing a binary tree from scratch, there are several design decisions to be made. One of these is the question of whether or not each node stores a pointer to its parent. If most of the operations simply follow a root-to-leaf path, then parent pointers are unnecessary, waste space, and are a potential source of coding errors. On the other hand, the lack of parent pointers means that tree traversals must be done recursively or with the use of an explicit stack. Some other methods (like inserting or deleting into some kinds of balanced binary search trees) are also complicated by the lack of parent pointers.",
+    "boxes": [
+      {
+        "page": 147,
+        "top": 36.6,
+        "bottom": 56
+      }
+    ]
+  },
+  {
+    "id": "text-53",
+    "kind": "text",
+    "title": "6.3 Discussion and Exercises",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Another design decision is concerned with how to store the parent, left child, and right child pointers at a node. In the implementation given here, these pointers are stored as separate variables. Another option is to store them in an array, p, of length 3, so that u.p[0] is the left child of u, u.p[1] is the right child of u, and u.p[2] is the parent of u. Using an array this way means that some sequences of if statements can be simplified into algebraic expressions.",
+    "boxes": [
+      {
+        "page": 147,
+        "top": 56,
+        "bottom": 71.1
+      }
+    ]
+  },
+  {
+    "id": "text-54",
+    "kind": "text",
+    "title": "6.3 Discussion and Exercises",
+    "section": "6.3 Discussion and Exercises",
+    "text": "An example of such a simplification occurs during tree traversal. If a traversal arrives at a node u from u.p[i], then the next node in the traversal is u.p[(i + 1) mod 3]. Similar examples occur when there is left-right symmetry. For example, the sibling of u.p[i] is u.p[(i + 1) mod 2]. This trick works whether u.p[i] is a left child (i = 0) or a right child (i = 1) of u. In some cases this means that some complicated code that would otherwise need to have both a left version and right version can be written only once. See the methods rotateLeft(u) and rotateRight(u) on page 163 for an example.",
+    "boxes": [
+      {
+        "page": 147,
+        "top": 71.1,
+        "bottom": 86.2
+      },
+      {
+        "page": 148,
+        "top": 8.6,
+        "bottom": 12.9
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.1",
+    "kind": "exercise",
+    "title": "Exercise 6.1",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.1. Prove that a binary tree having n ≥ 1 nodes has n - 1 edges.",
+    "boxes": [
+      {
+        "page": 148,
+        "top": 14.5,
+        "bottom": 16.6
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.2",
+    "kind": "exercise",
+    "title": "Exercise 6.2",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.2. Prove that a binary tree having n ≥ 1 real nodes has n + 1 external nodes.",
+    "boxes": [
+      {
+        "page": 148,
+        "top": 18.2,
+        "bottom": 22.5
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.3",
+    "kind": "exercise",
+    "title": "Exercise 6.3",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.3. Prove that, if a binary tree, T , has at least one leaf, then either (a) T ’s root has at most one child or (b) T has more than one leaf.",
+    "boxes": [
+      {
+        "page": 148,
+        "top": 24.1,
+        "bottom": 28.4
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.4",
+    "kind": "exercise",
+    "title": "Exercise 6.4",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.4. Implement a non-recursive method, size2(u), that computes the size of the subtree rooted at node u.",
+    "boxes": [
+      {
+        "page": 148,
+        "top": 30,
+        "bottom": 34.3
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.5",
+    "kind": "exercise",
+    "title": "Exercise 6.5",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.5. Write a non-recursive method, height2(u), that computes the height of node u in a BinaryTree.",
+    "boxes": [
+      {
+        "page": 148,
+        "top": 35.8,
+        "bottom": 40.2
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.6",
+    "kind": "exercise",
+    "title": "Exercise 6.6",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.6. A binary tree is size-balanced if, for every node u, the size of the subtrees rooted at u.left and u.right differ by at most one. Write a recursive method, isBalanced(), that tests if a binary tree is balanced. Your method should run in O(n) time. (Be sure to test your code on some large trees with different shapes; it is easy to write a method that takes much longer than O(n) time.)",
+    "boxes": [
+      {
+        "page": 148,
+        "top": 41.7,
+        "bottom": 54.6
+      }
+    ]
+  },
+  {
+    "id": "text-61",
+    "kind": "text",
+    "title": "6.3 Discussion and Exercises",
+    "section": "6.3 Discussion and Exercises",
+    "text": "A pre-order traversal of a binary tree is a traversal that visits each node, u, before any of its children. An in-order traversal visits u after visiting all the nodes in u’s left subtree but before visiting any of the nodes in u’s right subtree. A post-order traversal visits u only after visiting all other nodes in u’s subtree. The pre/in/post-order numbering of a tree labels the nodes of a tree with the integers 0, . . . , n - 1 in the order that they are encountered by a pre/in/post-order traversal. See Figure 6.10 for an example.",
+    "boxes": [
+      {
+        "page": 148,
+        "top": 56.2,
+        "bottom": 73.4
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.7",
+    "kind": "exercise",
+    "title": "Exercise 6.7",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.7. Create a subclass of BinaryTree whose nodes have fields for storing pre-order, post-order, and in-order numbers. Write recursive methods preOrderNumber(), inOrderNumber(), and postOrderNumbers() that assign these numbers correctly. These methods should each run in O(n) time.",
+    "boxes": [
+      {
+        "page": 148,
+        "top": 75,
+        "bottom": 85.8
+      }
+    ]
+  },
+  {
+    "id": "figure-6.10",
+    "kind": "diagram",
+    "title": "Figure 6.10",
+    "section": "6.3 Discussion and Exercises",
+    "text": "This figure shows three identical binary trees with different numberings. The top tree joins 0-1, 0-6, 1-2, 1-3, 3-4, 3-5, 6-7, 6-9, 7-8, 9-10, and 9-11. The middle tree joins 11-4, 11-10, 4-0, 4-3, 3-1, 3-2, 10-6, 10-9, 6-5, 9-7, and 9-8. The bottom tree joins 5-1, 5-8, 1-0, 1-3, 3-2, 3-4, 8-7, 8-10, 7-6, 10-9, and 10-11.",
+    "boxes": [
+      {
+        "page": 149,
+        "top": 21.6,
+        "bottom": 71.1
+      }
+    ],
+    "caption": "Figure 6.10: Pre-order, post-order, and in-order numberings of a binary tree.",
+    "facts": "Top tree: 1 has left child 2 and right child 3; 0 has left child 1 and right child 6; 6 has left child 7 and right child 9; 7 has left child 8; 9 has left child 10 and right child 11; 11 has right child 8; 9 has left child 7 and right child 8; 10 has left child 6 and right child 9; 11 has left child 4 and right child 10; 4 has left child 0 and right child 3; 3 has left child 1 and right child 2; 6 has left child 5; 3 has left child 4 and right child 5.\nMiddle tree: 1 has left child 0 and right child 3; 5 has left child 1 and right child 8; 8 has left child 7 and right child 10; 7 has left child 6; 10 has left child 9 and right child 11; 3 has left child 2 and right child 4.",
+    "image": "figures/6.10.webp",
+    "model": "gemini-helium"
+  },
+  {
+    "id": "exercise-6.8",
+    "kind": "exercise",
+    "title": "Exercise 6.8",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.8. Implement the non-recursive functions nextPreOrder(u), nextInOrder(u), and nextPostOrder(u) that return the node that follows u in a pre-order, in-order, or post-order traversal, respectively. These functions should take amortized constant time; if we start at any node u and repeatedly call one of these functions and assign the return value to u until u = null, then the cost of all these calls should be O(n).",
+    "boxes": [
+      {
+        "page": 150,
+        "top": 8.6,
+        "bottom": 21.5
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.9",
+    "kind": "exercise",
+    "title": "Exercise 6.9",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.9. Suppose we are given a binary tree with pre-, post-, and in-order numbers assigned to the nodes. Show how these numbers can be used to answer each of the following questions in constant time:\n1. Given a node u, determine the size of the subtree rooted at u.\n2. Given a node u, determine the depth of u.\n3. Given two nodes u and w, determine if u is an ancestor of w",
+    "boxes": [
+      {
+        "page": 150,
+        "top": 22.8,
+        "bottom": 39.5
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.10",
+    "kind": "exercise",
+    "title": "Exercise 6.10",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.10. Suppose you are given a list of nodes with pre-order and in-order numbers assigned. Prove that there is at most one possible tree with this pre-order/in-order numbering and show how to construct it.",
+    "boxes": [
+      {
+        "page": 150,
+        "top": 40.7,
+        "bottom": 47.2
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.11",
+    "kind": "exercise",
+    "title": "Exercise 6.11",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.11. Show that the shape of any binary tree on n nodes can be represented using at most 2(n - 1) bits. (Hint: think about recording what happens during a traversal and then playing back that recording to reconstruct the tree.)",
+    "boxes": [
+      {
+        "page": 150,
+        "top": 48.4,
+        "bottom": 57.1
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.12",
+    "kind": "exercise",
+    "title": "Exercise 6.12",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.12. Illustrate what happens when we add the values 3.5 and then 4.5 to the binary search tree in Figure 6.5.",
+    "boxes": [
+      {
+        "page": 150,
+        "top": 58.3,
+        "bottom": 62.6
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.13",
+    "kind": "exercise",
+    "title": "Exercise 6.13",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.13. Illustrate what happens when we remove the values 3 and then 5 from the binary search tree in Figure 6.5.",
+    "boxes": [
+      {
+        "page": 150,
+        "top": 63.9,
+        "bottom": 68.2
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.14",
+    "kind": "exercise",
+    "title": "Exercise 6.14",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.14. Implement a BinarySearchTree method, getLE(x), that returns a list of all items in the tree that are less than or equal to x. The running time of your method should be O(n′ + h) where n′ is the number of items less than or equal to x and h is the height of the tree.",
+    "boxes": [
+      {
+        "page": 150,
+        "top": 69.4,
+        "bottom": 78.1
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.15",
+    "kind": "exercise",
+    "title": "Exercise 6.15",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.15. Describe how to add the elements {1, . . . , n} to an initially empty BinarySearchTree in such a way that the resulting tree has height n - 1. How many ways are there to do this?",
+    "boxes": [
+      {
+        "page": 150,
+        "top": 79.3,
+        "bottom": 85.8
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.16",
+    "kind": "exercise",
+    "title": "Exercise 6.16",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.16. If we have some BinarySearchTree and perform the operations add(x) followed by remove(x) (with the same value of x) do we necessarily return to the original tree?",
+    "boxes": [
+      {
+        "page": 151,
+        "top": 8.6,
+        "bottom": 15.1
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.17",
+    "kind": "exercise",
+    "title": "Exercise 6.17",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.17. Can a remove(x) operation increase the height of any node in a BinarySearchTree? If so, by how much?",
+    "boxes": [
+      {
+        "page": 151,
+        "top": 16.3,
+        "bottom": 20.6
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.18",
+    "kind": "exercise",
+    "title": "Exercise 6.18",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.18. Can an add(x) operation increase the height of any node in a BinarySearchTree? Can it increase the height of the tree? If so, by how much?",
+    "boxes": [
+      {
+        "page": 151,
+        "top": 21.8,
+        "bottom": 28.3
+      }
+    ]
+  },
+  {
+    "id": "exercise-6.19",
+    "kind": "exercise",
+    "title": "Exercise 6.19",
+    "section": "6.3 Discussion and Exercises",
+    "text": "Exercise 6.19. Design and implement a version of BinarySearchTree in which each node, u, maintains values u.size (the size of the subtree rooted at u), u.depth (the depth of u), and u.height (the height of the subtree rooted at u).\nThese values should be maintained, even during calls to the add(x) and remove(x) operations, but this should not increase the cost of these operations by more than a constant factor.",
+    "boxes": [
+      {
+        "page": 151,
+        "top": 29.5,
+        "bottom": 44.6
+      }
+    ]
+  }
+]

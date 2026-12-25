@@ -4,7 +4,7 @@
   "private": true,
   "description": "A tutor for one book chapter that gives hints and never the answer",
   "scripts": {
-    "prepare-chapter": "node scripts/prepare.js",
+    "prepare-chapter": "node --env-file-if-exists=.env scripts/prepare.js",
     "server": "node --env-file-if-exists=.env server/index.js",
     "client": "vite client",
     "build": "vite build client",
