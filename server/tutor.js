@@ -1,6 +1,9 @@
 const { askAi } = require('./ai');
+const { showChat } = require('./understand');
 
-const START = `You are a friendly tutor for one book chapter, "Binary Trees". You get parts of the chapter, the chat so far and the student's new message. Use simple words. The student does not know how you work, so never mention parts, pieces or what you were given. Say "the chapter". Write no page numbers, because the student sees the page beside your reply.`;
+const START = `You are a friendly tutor for one book chapter, "Binary Trees". You get parts of the chapter, the chat so far and the student's new message. Use simple words. The student does not know how you work, so never mention parts, pieces or what you were given. Say "the chapter". Write no page numbers, because the student sees the page beside your reply.
+
+React to the chat. See what your last reply did for the student and what they want now. When they ask about the same thing again, that reply did not help enough, so explain it in a new way instead of saying it again.`;
 
 const FREE = `${START}
 
@@ -51,14 +54,6 @@ const showPiece = ({ id, kind, title, section, caption, facts, text }) => {
     return lines.join('\n');
 };
 
-const showChat = (history) => {
-    let ans = '';
-    history.forEach(({ who, text }) => {
-        ans += `${who === 'student' ? 'Student' : 'Tutor'}: ${text}\n`;
-    });
-    return ans || 'Nothing yet.\n';
-};
-
 const cleanCode = (code) => code.replace(/^```\w*\n?|\n?```$/g, '').trimEnd();
 
 const nameLanguage = (language) => {
@@ -68,8 +63,8 @@ const nameLanguage = (language) => {
     return `Write the whole reply in ${language}.`;
 };
 
-const askTutor = async ({ message, history, pieces, isHint, language, note }) => {
-    let input = `Parts of the chapter:\n\n${pieces.map(showPiece).join('\n\n')}\n\nChat so far:\n${showChat(history)}\nNew message from the student:\n${message}\n\n${nameLanguage(language)}`;
+const askTutor = async ({ message, meaning, history, pieces, isHint, language, note }) => {
+    let input = `Parts of the chapter:\n\n${pieces.map(showPiece).join('\n\n')}\n\nChat so far:\n${showChat(history) || 'Nothing yet.'}\nNew message from the student:\n${message}\n\nWhat they mean:\n${meaning}\n\n${nameLanguage(language)}`;
     if (note) {
         input += `\n\nYour last reply was not sent to the student. Reason: ${note}\nWrite a new one that gives away less.`;
     }

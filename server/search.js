@@ -1,6 +1,5 @@
 const pieces = require('../chapter/pieces.json');
 const vectors = require('../chapter/vectors.json');
-const { splitWords } = require('./text');
 const { toVectors, compare } = require('./meaning');
 const { makeIndex, scoreWords } = require('./words');
 
@@ -8,11 +7,6 @@ const MOST = 5;
 const LETTERS = 6500;
 const MOST_EXERCISES = 4;
 const index = makeIndex(pieces);
-
-const makeQuestion = (message, before) => {
-    const isShort = splitWords(message).length < 4;
-    return isShort && before ? `${before}\n${message}` : message;
-};
 
 const scoreAll = async (question) => {
     const found = await toVectors([question], 'RETRIEVAL_QUERY');
@@ -36,17 +30,16 @@ const addFigures = (chosen) => {
     return ans;
 };
 
-const findPieces = async (message, before = '', last = []) => {
-    const { way, scores } = await scoreAll(makeQuestion(message, before));
+const findPieces = async (question) => {
+    const { way, scores } = await scoreAll(question);
     const order = pieces.map((piece, i) => ({ piece, score: scores[i] }));
     order.sort((a, b) => b.score - a.score);
 
-    const isShort = splitWords(message).length < 4;
-    const chosen = isShort ? pieces.filter((ele) => last.includes(ele.id)).slice(0, 2) : [];
+    const chosen = [];
     let letters = 0;
     for (let i = 0; i < order.length && chosen.length < MOST; i++) {
         const { piece, score } = order[i];
-        if (score <= 0 || chosen.includes(piece) || letters + piece.text.length > LETTERS) {
+        if (score <= 0 || letters + piece.text.length > LETTERS) {
             continue;
         }
         chosen.push(piece);
@@ -57,4 +50,4 @@ const findPieces = async (message, before = '', last = []) => {
     return { way, pieces: addFigures(chosen), exercises };
 };
 
-module.exports = { findPieces, makeQuestion };
+module.exports = { findPieces };

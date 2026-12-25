@@ -81,7 +81,8 @@ const groq = {
 const JOBS = {
     figure: ['gemini-helium'],
     solve: ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash'],
-    talk: ['gemini-3.5-flash-lite', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'],
+    understand: ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'openai/gpt-oss-20b'],
+    talk: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'qwen/qwen3.8-27b'],
     check: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b']
 };
 

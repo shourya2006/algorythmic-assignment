@@ -12,6 +12,7 @@
     "questions": "node --env-file-if-exists=.env tests/run.js",
     "search-check": "node --env-file-if-exists=.env tests/search-check.js",
     "solve": "node --env-file-if-exists=.env scripts/solve.js",
+    "follow-ups": "node --env-file-if-exists=.env tests/follow-check.js",
     "results": "node tests/results.js"
   },
   "dependencies": {

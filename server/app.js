@@ -4,6 +4,7 @@ const { isAllowed } = require('./limit');
 const { listen, findEnding } = require('./voice');
 
 const LONGEST = 1000;
+const LONGEST_OLD = 2500;
 const LAST = 8;
 
 const app = express();
@@ -17,14 +18,14 @@ const readHistory = (history) => {
     }
     history.slice(-LAST).forEach((ele) => {
         if (ele && typeof ele.text === 'string') {
-            ans.push({ who: ele.who === 'student' ? 'student' : 'tutor', text: ele.text.slice(0, LONGEST) });
+            ans.push({ who: ele.who === 'student' ? 'student' : 'tutor', text: ele.text.slice(0, LONGEST_OLD) });
         }
     });
     return ans;
 };
 
 app.post('/api/ask', async (req, res) => {
-    const { message, history, last } = req.body || {};
+    const { message, history } = req.body || {};
 
     if (typeof message !== 'string' || message.trim() === '') {
         return res.status(400).json({ message: 'Write a question first.' });
@@ -37,8 +38,7 @@ app.post('/api/ask', async (req, res) => {
     }
 
     try {
-        const ids = Array.isArray(last) ? last.filter((ele) => typeof ele === 'string') : [];
-        const { error, kind, reply, code, sources, steps } = await answer({ message: message.trim(), history: readHistory(history), last: ids });
+        const { error, kind, reply, code, sources, steps } = await answer({ message: message.trim(), history: readHistory(history) });
         if (error) {
             console.log('no reply:', error);
             return res.status(503).json({ message: 'The tutor needs a short rest because many people are asking. Try again in a minute.' });

@@ -1,5 +1,5 @@
-const chapter = require('../chapter/pieces.json');
 const { findPieces } = require('./search');
+const { understand } = require('./understand');
 const { askTutor } = require('./tutor');
 const { checkReply } = require('./check');
 const { guardMessage } = require('./guard');
@@ -28,37 +28,18 @@ const makeSafeHint = (piece) => ({
     isSafe: true
 });
 
-const findBefore = (history) => {
-    for (let i = history.length - 1; i >= 0; i--) {
-        if (history[i].who === 'student') {
-            return history[i].text;
-        }
-    }
-    return '';
-};
-
 const showPlain = (exercises) => exercises.map((ele) => ele.text).join('\n');
 
-const keepExercise = (message, pieces, last) => {
-    const old = chapter.filter((ele) => last.includes(ele.id));
-    const isSame = old.some((ele) => ele.kind === 'exercise') && !/\d\.\d/.test(message);
-    if (!isSame) {
-        return pieces;
-    }
-    return [...old, ...pieces.filter((ele) => !old.includes(ele))];
-};
-
-const answer = async ({ message, history, last = [] }) => {
-    const found = await findPieces(message, findBefore(history), last);
-    const { way, exercises } = found;
+const answer = async ({ message, history }) => {
+    const meaning = await understand(message, history);
+    const { way, pieces, exercises } = await findPieces(meaning);
     const asked = await guardMessage(message, history, showPlain(exercises));
     let isHint = asked ? asked.wantsSolution : true;
-    const pieces = isHint ? keepExercise(message, found.pieces, last) : found.pieces;
     const steps = [];
     let note = '';
 
     for (let i = 0; i < TRIES; i++) {
-        const draft = await askTutor({ message, history, pieces, isHint, language: asked && asked.language, note });
+        const draft = await askTutor({ message, meaning, history, pieces, isHint, language: asked && asked.language, note });
         if (draft.error) {
             return { error: draft.error, steps };
         }
@@ -73,14 +54,14 @@ const answer = async ({ message, history, last = [] }) => {
         }
         if (!problem) {
             const sources = draft.kind === 'missing' ? [] : shown.map(toSource);
-            return { kind: draft.kind, reply: draft.reply, code: draft.code, sources, isSafe: false, way, steps };
+            return { kind: draft.kind, reply: draft.reply, code: draft.code, sources, isSafe: false, way, meaning, steps };
         }
         isHint = isHint || Boolean(isLeak);
         note = `${problem}\nIt was: ${draft.reply}`;
     }
 
     const safe = isHint ? makeSafeHint(pieces[0]) : makeSafeAnswer(pieces[0]);
-    return { ...safe, code: '', way, steps };
+    return { ...safe, code: '', way, meaning, steps };
 };
 
 module.exports = { answer };

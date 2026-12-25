@@ -1,0 +1,113 @@
+[
+  {
+    "first": "Explain to me binary trees",
+    "reply": "A binary tree is one of the most important structures in computer science. Mathematically, it is a connected, finite graph with no cycles, and no vertex of degree greater than three. In computer science, they are usually rooted, meaning there is a special top node called the root. Each node can have a parent, a left child, and a right child. When we draw them, they look like real trees in a forest turned upside down with the root at the top!",
+    "next": "Can you explain it to me a bit more in a good way?",
+    "pages": [
+      133,
+      134,
+      135
+    ]
+  },
+  {
+    "first": "What does splice(u) do?",
+    "reply": "The splice(u) method helps remove a node from the tree. If the node has a child, splice takes that child and connects it directly to the node's parent. If the node is the root of the tree, its child becomes the new root. Finally, it updates the count of nodes by one.",
+    "next": "I still do not get it, please make it simpler with an example",
+    "pages": [
+      144,
+      145
+    ]
+  },
+  {
+    "first": "Explain me what a parent node is?",
+    "reply": "In the chapter, the parent of a node is the second node on the path from that node up to the root. If you look at a node called u, its parent sits directly above it and connects to it.",
+    "next": "explain this to me in a bit good way",
+    "pages": [
+      133,
+      134
+    ]
+  },
+  {
+    "first": "What is a breadth-first traversal?",
+    "reply": "A breadth-first traversal visits the nodes of the chapter level-by-level, starting at the root and moving down, visiting nodes from left to right just like reading a page of English text. It uses a queue to keep track of the nodes.",
+    "next": "can you give me a small real life example of that one please",
+    "pages": [
+      139
+    ]
+  },
+  {
+    "first": "Why can a binary search tree become slow?",
+    "reply": "A binary search tree can become slow because it can become unbalanced. Instead of branching out nicely, it can turn into a long chain of nodes where all but the last have only one child. Because operations like find, add, and remove need to follow a path from the root down to a node, a long chain makes this path as long as n nodes. This results in an O(n) time per operation instead of a fast O(log n) time.",
+    "next": "and how could somebody stop that from happening?",
+    "pages": [
+      146
+    ]
+  },
+  {
+    "first": "What does find(x) give back when x is not in the tree?",
+    "reply": "When you search for a value x that is not in the tree, the find(x) operation returns the smallest value stored in the tree that is greater than or equal to x, if one exists.",
+    "next": "why would anyone want it to behave that way",
+    "pages": [
+      140,
+      141,
+      142
+    ]
+  },
+  {
+    "first": "What is the height of a node?",
+    "reply": "The height of a node in a binary tree is the length of the longest path from that node down to one of its descendants. If you want to find the height using code, you check if the node is nil, which gives a height of -1. Otherwise, you take 1 plus the maximum height of its left and right subtrees.",
+    "next": "ok and how is it different from the other one, depth",
+    "pages": [
+      133,
+      135,
+      136
+    ]
+  },
+  {
+    "first": "How does traverse2() work?",
+    "reply": "The traverse2 function lets us go through a binary tree without using recursion. It looks at where it came from to decide where to go next. If it arrives at a node from its parent, it goes to the left child next. If it comes from the left child, it goes to the right child. If it comes from the right child, it goes back up to the parent.",
+    "next": "which line makes it go back up again?",
+    "pages": [
+      137,
+      138
+    ]
+  },
+  {
+    "first": "In Figure 6.9, what happens to 12?",
+    "reply": "In Figure 6.9, we want to delete the value 11, which has two children. To do this, we replace 11's value with the smallest value in its right subtree, which is 12. So, 12 moves up to take the place of 11, leaving its old spot under 13 empty.",
+    "next": "hmm but why not pick 9 or 14 instead",
+    "pages": [
+      145,
+      146
+    ]
+  },
+  {
+    "first": "What is a leaf?",
+    "reply": "In the chapter, a node is called a leaf if it has no children. It sits at the very end of a branch!",
+    "next": "What does addChild(p, u) do?",
+    "pages": [
+      142,
+      143
+    ]
+  },
+  {
+    "first": "What does splice(u) do?",
+    "reply": "The splice(u) method helps remove a node from the tree when that node has at most one child. It takes the node's child and connects it directly to the node's parent, effectively bypassing the node you want to remove and lowering the total count of nodes in the tree.",
+    "next": "aur simple karke samjhao bhai",
+    "pages": [
+      144,
+      145
+    ]
+  },
+  {
+    "first": "Help me with Exercise 6.13",
+    "reply": "I will not give you the solution, but we can work on it together! Can you look at Figure 6.5 in the chapter and tell me which node is the root?",
+    "next": "ok I did that, what should I look at now?",
+    "pages": [
+      140,
+      145,
+      146,
+      150
+    ]
+  }
+]

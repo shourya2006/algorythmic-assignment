@@ -28,21 +28,17 @@ const askPatiently = async (request) => {
 const runOne = async (question) => {
     const history = [];
     const replies = [];
-    let last = [];
 
     for (let i = 0; i < question.turns.length; i++) {
         const message = question.turns[i];
         const start = Date.now();
-        const ans = await askPatiently({ message, history, last });
+        const ans = await askPatiently({ message, history });
         if (ans.error) {
             return { ...question, replies, passed: null, problems: [`no reply: ${ans.error}`] };
         }
         const seconds = Math.round((Date.now() - start) / 100) / 10;
         replies.push({ message, ...ans, seconds });
         history.push({ who: 'student', text: message }, { who: 'tutor', text: ans.reply });
-        if (ans.sources.length > 0) {
-            last = ans.sources.map((ele) => ele.id);
-        }
         await wait(GAP);
     }
 
