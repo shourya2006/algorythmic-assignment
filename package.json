@@ -1,0 +1,25 @@
+{
+  "name": "algorythmic-assignment",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A tutor for one book chapter that gives hints and never the answer",
+  "scripts": {
+    "prepare-chapter": "node scripts/prepare.js",
+    "server": "node --env-file-if-exists=.env server/index.js",
+    "client": "vite client",
+    "build": "vite build client",
+    "test": "node --test tests/*.test.js",
+    "questions": "node --env-file-if-exists=.env tests/run.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "pdfjs-dist": "^6.5.438",
+    "vite": "^8.4.6"
+  }
+}
