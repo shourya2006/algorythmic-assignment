@@ -49,7 +49,7 @@ const addFigure = async (block, { OPS, folder, old }) => {
 
     const image = await cutImage(sheet.canvas, block.boxes[0], path.join(folder, `${number}.webp`));
     const saved = old.find((ele) => ele.title === `Figure ${number}`);
-    if (saved && saved.model && saved.facts === block.facts) {
+    if (saved && saved.model) {
         block.explained = saved.text;
         block.model = saved.model;
         return `Figure ${number}: kept`;

@@ -55,7 +55,7 @@
       }
     ],
     "caption": "Figure 6.1: The parent, left child, and right child of the node u in a BinaryTree.",
-    "facts": "The tree: u has left child u.left and right child u.right; u.parent has left child u.",
+    "facts": "",
     "image": "figures/6.1.webp",
     "model": "gemini-helium"
   },
@@ -341,7 +341,7 @@
       }
     ],
     "caption": "Figure 6.3: The three cases that occur at node u when traversing a binary tree non-recursively, and the resultant traversal of the tree.",
-    "facts": "The tree: u has left child u.left and right child u.right; u.parent has left child u; green line: u.left to u.right.",
+    "facts": "",
     "image": "figures/6.3.webp",
     "model": "gemini-helium"
   },
@@ -730,7 +730,7 @@
       }
     ],
     "caption": "Figure 6.9: Deleting a value (11) from a node, u, with two children is done by replacing u’s value with the smallest value in the right subtree of u.",
-    "facts": "The tree: 3 has left child 1 and right child 5; 7 has left child 3 and right child 11; 11 has left child 9 and right child 13; 9 has left child 8; 13 has left child 12 and right child 14; 14 has right child 14; 14 has left child 14; 13 has right child 14; 12 has left child 9 and right child 13; 7 has left child 3 and right child 12; 3 has left child 1 and right child 5; 5 has left child 4 and right child 6; 9 has left child 8; 5 has left child 4 and right child 6; green line: 12 to 11.",
+    "facts": "Left tree: 3 has left child 1 and right child 5; 7 has left child 3 and right child 11; 11 has left child 9 and right child 13; 9 has left child 8; 13 has left child 12 and right child 14; 5 has left child 4 and right child 6; green line: 12 to 11.\nRight tree: 3 has left child 1 and right child 5; 7 has left child 3 and right child 12; 12 has left child 9 and right child 13; 9 has left child 8; 13 has right child 14; 5 has left child 4 and right child 6.",
     "image": "figures/6.9.webp",
     "model": "gemini-helium"
   },
@@ -977,7 +977,7 @@
       }
     ],
     "caption": "Figure 6.10: Pre-order, post-order, and in-order numberings of a binary tree.",
-    "facts": "Top tree: 1 has left child 2 and right child 3; 0 has left child 1 and right child 6; 6 has left child 7 and right child 9; 7 has left child 8; 9 has left child 10 and right child 11; 11 has right child 8; 9 has left child 7 and right child 8; 10 has left child 6 and right child 9; 11 has left child 4 and right child 10; 4 has left child 0 and right child 3; 3 has left child 1 and right child 2; 6 has left child 5; 3 has left child 4 and right child 5.\nMiddle tree: 1 has left child 0 and right child 3; 5 has left child 1 and right child 8; 8 has left child 7 and right child 10; 7 has left child 6; 10 has left child 9 and right child 11; 3 has left child 2 and right child 4.",
+    "facts": "Top tree: 1 has left child 2 and right child 3; 0 has left child 1 and right child 6; 6 has left child 7 and right child 9; 7 has left child 8; 9 has left child 10 and right child 11; 3 has left child 4 and right child 5.\nMiddle tree: 4 has left child 0 and right child 3; 11 has left child 4 and right child 10; 10 has left child 6 and right child 9; 6 has left child 5; 9 has left child 7 and right child 8; 3 has left child 1 and right child 2.\nBottom tree: 1 has left child 0 and right child 3; 5 has left child 1 and right child 8; 8 has left child 7 and right child 10; 7 has left child 6; 10 has left child 9 and right child 11; 3 has left child 2 and right child 4.",
     "image": "figures/6.10.webp",
     "model": "gemini-helium"
   },

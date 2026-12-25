@@ -4,11 +4,13 @@ const { createCanvas } = require('@napi-rs/canvas');
 const { readParts, makeRows, findStyle, makeLines } = require('./lines');
 const { makeBlocks, makePieces } = require('./pieces');
 const { addFigure } = require('./figures');
+const { toVectors, joinPiece } = require('../server/meaning');
 
 const SCALE = 2.2;
 const root = path.join(__dirname, '..');
 const pdfFile = path.join(root, 'chapter', 'binary-trees.pdf');
 const piecesFile = path.join(root, 'chapter', 'pieces.json');
+const vectorsFile = path.join(root, 'chapter', 'vectors.json');
 const pictures = path.join(root, 'client', 'public', 'pages');
 const folder = path.join(root, 'client', 'public', 'figures');
 
@@ -61,6 +63,12 @@ const prepare = async () => {
 
     const pieces = makePieces(blocks);
     fs.writeFileSync(piecesFile, JSON.stringify(pieces, null, 2));
+
+    const vectors = await toVectors(pieces.map(joinPiece), 'RETRIEVAL_DOCUMENT');
+    if (!vectors) {
+        throw new Error('The pieces have no vectors, try again later');
+    }
+    fs.writeFileSync(vectorsFile, JSON.stringify(vectors));
     console.log(`${pages.length} pages became ${pieces.length} pieces`);
 };
 

@@ -1,0 +1,16 @@
+[
+  { "ask": "How do I delete a node that has two children?", "pages": [145, 146] },
+  { "ask": "how do i get rid of a node with one kid", "pages": [144, 145] },
+  { "ask": "what is the distance from a node to the top called", "pages": [133, 135] },
+  { "ask": "a node with nothing below it", "pages": [133] },
+  { "ask": "why is recursion dangerous for very tall trees", "pages": [137] },
+  { "ask": "visit the tree one level at a time", "pages": [139] },
+  { "ask": "why can searching become slow", "pages": [146] },
+  { "ask": "how do I put a new number in the tree", "pages": [142, 143, 144] },
+  { "ask": "where does 8.5 go", "pages": [144] },
+  { "ask": "what does splice(u) do", "pages": [144] },
+  { "ask": "help me with exercise 6.12", "pages": [150] },
+  { "ask": "how do you count the nodes", "pages": [136, 137, 138] },
+  { "ask": "what rule do the numbers on the left and right follow", "pages": [140] },
+  { "ask": "explain figure 6.3", "pages": [138] }
+]
