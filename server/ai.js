@@ -1,0 +1,146 @@
+const PAUSE = 1200;
+const LIMIT = 25000;
+const REST = 60;
+
+const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+
+const closeObjects = (schema) => {
+    if (schema.type === 'array') {
+        return { ...schema, items: closeObjects(schema.items) };
+    }
+    if (schema.type !== 'object') {
+        return schema;
+    }
+    const properties = {};
+    Object.keys(schema.properties).forEach((key) => {
+        properties[key] = closeObjects(schema.properties[key]);
+    });
+    return { ...schema, properties, required: Object.keys(properties), additionalProperties: false };
+};
+
+const gemini = {
+    url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
+    headers: (key) => ({ 'x-goog-api-key': key }),
+    makeBody: (model, { system, input, image, schema, tokens = 1500 }) => {
+        const content = [{ type: 'text', text: input }];
+        if (image) {
+            content.push({ type: 'image', mime_type: 'image/png', data: image });
+        }
+        const body = {
+            model,
+            system_instruction: system,
+            input: content,
+            store: false,
+            generation_config: { max_output_tokens: tokens + 4000, thinking_level: 'low' }
+        };
+        if (schema) {
+            body.response_format = { type: 'text', mime_type: 'application/json', schema: closeObjects(schema) };
+        }
+        return body;
+    },
+    readText: ({ output_text: text, steps = [] }) => {
+        if (text) {
+            return text;
+        }
+        let ans = '';
+        steps.forEach((step) => {
+            if (step.type !== 'model_output') {
+                return;
+            }
+            (step.content || []).forEach((ele) => {
+                ans += ele.text || '';
+            });
+        });
+        return ans;
+    }
+};
+
+const groq = {
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    headers: (key) => ({ authorization: `Bearer ${key}` }),
+    makeBody: (model, { system, input, schema, tokens = 1500 }) => {
+        const body = {
+            model,
+            messages: [{ role: 'system', content: system }, { role: 'user', content: input }],
+            max_completion_tokens: tokens,
+            reasoning_effort: 'low'
+        };
+        if (schema) {
+            body.response_format = { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema: closeObjects(schema) } };
+        }
+        return body;
+    },
+    readText: ({ choices = [] }) => (choices[0] && choices[0].message.content) || ''
+};
+
+const JOBS = {
+    figure: ['gemini-helium'],
+    talk: ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.6-flash', 'openai/gpt-oss-120b'],
+    check: ['gemini-3.5-flash-lite', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b']
+};
+
+const resting = new Map();
+
+const findModels = (job) => {
+    const { GEMINI_KEY, GROQ_KEY } = process.env;
+    const models = [];
+    JOBS[job].forEach((model) => {
+        const isGemini = model.startsWith('gemini');
+        const key = isGemini ? GEMINI_KEY : GROQ_KEY;
+        if (key && (resting.get(model) || 0) < Date.now()) {
+            models.push({ service: isGemini ? gemini : groq, key, model });
+        }
+    });
+    return models;
+};
+
+const callModel = async ({ service, key, model }, request) => {
+    try {
+        const res = await fetch(service.url, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', ...service.headers(key) },
+            body: JSON.stringify(service.makeBody(model, request)),
+            signal: AbortSignal.timeout(request.limit || LIMIT)
+        });
+        if (res.status === 429) {
+            const seconds = Number(res.headers.get('retry-after')) || REST;
+            resting.set(model, Date.now() + seconds * 1000);
+            return { error: 'limit' };
+        }
+        if (!res.ok) {
+            return { error: res.status === 503 ? 'busy' : `status ${res.status}` };
+        }
+        const text = service.readText(await res.json());
+        return text === '' ? { error: 'empty' } : { text, model };
+    } catch (err) {
+        return { error: err.name === 'TimeoutError' ? 'slow' : 'offline' };
+    }
+};
+
+const askAi = async (request) => {
+    const models = findModels(request.job);
+    const errors = [];
+
+    for (let i = 0; i < models.length; i++) {
+        let ans = await callModel(models[i], request);
+        if (ans.error === 'busy') {
+            await wait(PAUSE);
+            ans = await callModel(models[i], request);
+        }
+        if (!ans.error && request.schema) {
+            try {
+                ans.data = JSON.parse(ans.text);
+            } catch (err) {
+                ans = { error: 'bad form' };
+            }
+        }
+        if (!ans.error) {
+            return ans;
+        }
+        errors.push(`${models[i].model}: ${ans.error}`);
+    }
+
+    return { error: errors.join(', ') || 'all models are resting' };
+};
+
+module.exports = { askAi, wait };
