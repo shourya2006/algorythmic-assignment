@@ -99,7 +99,7 @@ const checkHint = ({ kind, reply, code }) => {
 
 const askBackup = async ({ kind, code }, text, used, exercises) => {
     const input = `Exercises:\n${exercises}\nPieces of the chapter:\n${used.map((ele) => `${ele.title}: ${ele.facts || ele.text}`).join('\n')}\n\nReply of the tutor:\n${text}`;
-    const ans = await askAi({ job: 'check', system: SYSTEM, input, schema, tokens: 900, patience: 7000 });
+    const ans = await askAi({ job: 'check', system: SYSTEM, input, schema, tokens: 900, think: 'high', patience: 7000 });
     if (ans.error) {
         return { error: ans.error };
     }

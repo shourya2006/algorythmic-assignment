@@ -7,24 +7,66 @@ const KINDS = {
     chat: ''
 };
 
-const showWords = (text) => text.split(/(`[^`]+`)/).map((ele, i) => {
-    return ele.startsWith('`') && ele.endsWith('`') && ele.length > 2 ? <code key={i}>{ele.slice(1, -1)}</code> : ele;
+const showWords = (text) => text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((ele, i) => {
+    if (ele.startsWith('`') && ele.length > 2) {
+        return <code key={i}>{ele.slice(1, -1)}</code>;
+    }
+    if (ele.startsWith('**') && ele.length > 4) {
+        return <strong key={i}>{ele.slice(2, -2)}</strong>;
+    }
+    return ele;
 });
+
+const readBlocks = (text) => {
+    const blocks = [];
+    text.split('\n').forEach((line) => {
+        const last = blocks[blocks.length - 1];
+        const point = line.match(/^\s*([-*]|\d+\.)\s+(.*)/);
+        const title = line.match(/^#+\s+(.*)/);
+
+        if (line.trim() === '') {
+            return;
+        }
+        if (title) {
+            blocks.push({ kind: 'title', lines: [title[1].replaceAll('**', '')] });
+        } else if (point) {
+            const kind = /\d/.test(point[1]) ? 'ol' : 'ul';
+            if (last && last.kind === kind) {
+                last.lines.push(point[2]);
+            } else {
+                blocks.push({ kind, lines: [point[2]] });
+            }
+        } else {
+            blocks.push({ kind: 'text', lines: [line.trim()] });
+        }
+    });
+    return blocks;
+};
+
+const showBlock = ({ kind, lines }, key) => {
+    if (kind === 'text') {
+        return <p key={key}>{showWords(lines[0])}</p>;
+    }
+    if (kind === 'title') {
+        return <p key={key}><strong>{lines[0]}</strong></p>;
+    }
+    const List = kind;
+    return <List key={key}>{lines.map((ele, i) => <li key={i}>{showWords(ele)}</li>)}</List>;
+};
 
 const showText = (text) => text.split(/```\w*\n?/).map((part, i) => {
     if (part.trim() === '') {
         return null;
     }
-    if (i % 2 === 1) {
-        return <pre key={i}>{part.trimEnd()}</pre>;
-    }
-    return part.trim().split(/\n+/).map((ele, j) => <p key={`${i}-${j}`}>{showWords(ele)}</p>);
+    return i % 2 === 1 ? <pre key={i}>{part.trimEnd()}</pre> : readBlocks(part).map((ele, j) => showBlock(ele, `${i}-${j}`));
 });
 
 const namePages = ({ boxes }) => {
-    const first = boxes[0].page;
-    const last = boxes[boxes.length - 1].page;
-    return first === last ? `Page ${first}` : `Pages ${first} and ${last}`;
+    const pages = [...new Set(boxes.map((ele) => ele.page))];
+    if (pages.length === 1) {
+        return `Page ${pages[0]}`;
+    }
+    return pages.length === 2 ? `Pages ${pages[0]} and ${pages[1]}` : `Pages ${pages[0]} to ${pages[pages.length - 1]}`;
 };
 
 const Reply = ({ message, open, onOpen, onGrow }) => {

@@ -83,6 +83,9 @@ footer { padding: 20px 0 32px; color: var(--quiet); font-size: 17px; }
 .talk, .sheet { scrollbar-width: thin; scrollbar-color: #b9c7c1 transparent; }
 
 .reply { display: grid; gap: 10px; max-width: 34em; overflow-wrap: anywhere; }
+.reply strong { font-weight: 400; color: var(--green); }
+.reply ul, .reply ol { display: grid; gap: 6px; margin: 0; padding-left: 26px; }
+.reply li::marker { color: var(--green); }
 .kind { color: var(--green); font-size: 18px; }
 .kind.missing { color: var(--quiet); }
 .reply code, .reply pre { font: 15px/1.5 ui-monospace, Menlo, monospace; background: var(--soft); border-radius: 5px; }

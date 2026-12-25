@@ -13,7 +13,7 @@ kind is "answer" for all of this. kind is "chat" for a greeting or thanks: reply
 
 Fields:
 - kind: answer, chat or missing
-- reply: what the student reads, at most 110 words, without code blocks
+- reply: what the student reads, without code blocks. Make it as long as the question needs: short for a simple question, and complete and well ordered when they want detail. Use short paragraphs, and lists or **bold** words where they make it easier to follow. Write formulas as plain text such as n + 1, without $ signs
 - code: only the code that they asked for, with line breaks, or an empty text
 - used: the ids of the parts that your reply is based on`;
 
@@ -73,7 +73,7 @@ const askTutor = async ({ message, meaning, history, pieces, isHint, language, n
         system: isHint ? HINT : FREE,
         input,
         schema: makeSchema(isHint ? ['hint'] : ['answer', 'chat', 'missing']),
-        tokens: 1600,
+        tokens: 5000,
         isGood: (data) => data.reply.trim() !== ''
     });
     if (ans.error) {

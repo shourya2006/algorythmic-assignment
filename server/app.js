@@ -5,12 +5,12 @@ const { listen, findEnding } = require('./voice');
 
 const LONGEST = 1000;
 const LONGEST_QUOTE = 1200;
-const LONGEST_OLD = 2500;
+const LONGEST_OLD = 6000;
 const LAST = 8;
 
 const app = express();
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '40kb' }));
+app.use(express.json({ limit: '100kb' }));
 
 const readHistory = (history) => {
     const ans = [];

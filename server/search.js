@@ -3,8 +3,8 @@ const vectors = require('../chapter/vectors.json');
 const { toVectors, compare } = require('./meaning');
 const { makeIndex, scoreWords } = require('./words');
 
-const MOST = 5;
-const LETTERS = 6500;
+const MOST = 8;
+const LETTERS = 9000;
 const MOST_EXERCISES = 4;
 const index = makeIndex(pieces);
 

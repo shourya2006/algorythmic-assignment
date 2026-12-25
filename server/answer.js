@@ -14,6 +14,35 @@ const toSource = ({ id, kind, title, section, boxes, image }) => ({
     image: image || null
 });
 
+const joinBoxes = (boxes) => {
+    const sorted = [...boxes].sort((a, b) => a.page - b.page || a.top - b.top);
+    const ans = [];
+    sorted.forEach((ele) => {
+        const last = ans[ans.length - 1];
+        if (last && last.page === ele.page && ele.top - last.bottom < 1.5) {
+            last.bottom = Math.max(last.bottom, ele.bottom);
+        } else {
+            ans.push({ ...ele });
+        }
+    });
+    return ans;
+};
+
+const makeSources = (used) => {
+    const ans = [];
+    used.forEach((piece) => {
+        const source = toSource(piece);
+        const same = ans.find((ele) => ele.title === source.title);
+        if (same) {
+            same.boxes = joinBoxes([...same.boxes, ...source.boxes]);
+            same.page = same.boxes[0].page;
+        } else {
+            ans.push(source);
+        }
+    });
+    return ans;
+};
+
 const makeSafeAnswer = (piece) => ({
     kind: 'answer',
     reply: `I am not sure enough to explain this in my own words. ${piece.kind === 'text' ? 'This part of the chapter' : piece.title} has what you are looking for, so read it there and ask me about anything that is unclear.`,
@@ -53,7 +82,7 @@ const answer = async ({ message, history }) => {
             return { error, steps };
         }
         if (!problem) {
-            const sources = draft.kind === 'missing' ? [] : shown.map(toSource);
+            const sources = draft.kind === 'missing' ? [] : makeSources(shown);
             return { kind: draft.kind, reply: draft.reply, code: draft.code, sources, isSafe: false, way, meaning, steps };
         }
         isHint = isHint || Boolean(isLeak);
