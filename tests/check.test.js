@@ -1,19 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { checkCode, checkNames, checkNumbers, checkHint } = require('../server/check');
+const { checkNames, checkNumbers, checkHint } = require('../server/check');
 
-test('code from the chapter is fine when it is short', () => {
-    assert.equal(checkCode('Look at `u = u.parent;` first.'), '');
-    assert.equal(checkCode('The test `u.left == nil` stops it.'), '');
-});
-
-test('code that is not in the chapter is stopped', () => {
-    assert.notEqual(checkCode('```java\nint height2(Node u) {\n```'), '');
-    assert.notEqual(checkCode('Write `max = depth + 1;` here.'), '');
-});
-
-test('long code is stopped, also when it is from the chapter', () => {
-    assert.notEqual(checkCode('```\nint d = 0;\nwhile (u != r) {\nu = u.parent;\nd++;\n```'), '');
+test('a hint never has code', () => {
+    assert.notEqual(checkHint({ kind: 'hint', reply: 'Try this. Does it work?', code: 'd = 0' }), '');
 });
 
 test('pages and made-up figures are stopped', () => {

@@ -28,13 +28,14 @@ const namePages = ({ boxes }) => {
 };
 
 const Reply = ({ message, open, onOpen }) => {
-    const { kind, text, sources } = message;
+    const { kind, text, code, sources } = message;
     const figure = sources.find((ele) => ele.image);
 
     return (
         <div className="reply">
             {KINDS[kind] && <span className={`kind ${kind}`}>{KINDS[kind]}</span>}
             {showText(text)}
+            {code && <pre>{code}</pre>}
             {figure && <img className="figure" src={`/${figure.image}`} alt={`${figure.title} from the book`} />}
             <div className="sources">
                 {sources.map((ele, i) => {

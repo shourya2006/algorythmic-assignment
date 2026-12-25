@@ -82,7 +82,7 @@ const JOBS = {
     figure: ['gemini-helium'],
     solve: ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash'],
     talk: ['gemini-3.5-flash-lite', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'],
-    check: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']
+    check: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b']
 };
 
 const resting = new Map();

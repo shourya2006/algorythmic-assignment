@@ -1,6 +1,7 @@
 const { findPieces } = require('./search');
 const { askTutor } = require('./tutor');
 const { checkReply } = require('./check');
+const { guardMessage } = require('./guard');
 
 const TRIES = 2;
 
@@ -28,33 +29,38 @@ const findBefore = (history) => {
     return '';
 };
 
-const answer = async ({ message, history }) => {
-    const { way, pieces } = await findPieces(message, findBefore(history));
+const showPlain = (exercises) => exercises.map((ele) => ele.text).join('\n');
+
+const answer = async ({ message, history, last = [] }) => {
+    const { way, pieces, exercises } = await findPieces(message, findBefore(history), last);
+    const asked = await guardMessage(message, history, showPlain(exercises));
+    let isHint = asked ? asked.wantsSolution : true;
     const steps = [];
     let note = '';
 
     for (let i = 0; i < TRIES; i++) {
-        const draft = await askTutor({ message, history, pieces, note });
+        const draft = await askTutor({ message, history, pieces, isHint, note });
         if (draft.error) {
             return { error: draft.error, steps };
         }
         const used = pieces.filter((ele) => draft.used.includes(ele.id));
         const needsPiece = ['answer', 'hint'].includes(draft.kind) && used.length === 0;
         const shown = needsPiece ? [pieces[0]] : used;
-        const { problem, model, by, error } = await checkReply(draft, pieces);
-        steps.push({ kind: draft.kind, reply: draft.reply, tutor: draft.model, checker: model || by || '', problem });
+        const { problem, model, error } = await checkReply(draft, shown, exercises);
+        steps.push({ kind: draft.kind, reply: draft.reply, code: draft.code, tutor: draft.model, guard: model || '', problem });
 
         if (error) {
             return { error, steps };
         }
         if (!problem) {
             const sources = draft.kind === 'missing' ? [] : shown.map(toSource);
-            return { kind: draft.kind, reply: draft.reply, sources, isSafe: false, way, steps };
+            return { kind: draft.kind, reply: draft.reply, code: draft.code, sources, isSafe: false, way, steps };
         }
+        isHint = true;
         note = `${problem}\nIt was: ${draft.reply}`;
     }
 
-    return { ...makeSafeHint(pieces[0]), way, steps };
+    return { ...makeSafeHint(pieces[0]), code: '', way, steps };
 };
 
 module.exports = { answer };

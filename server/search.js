@@ -6,6 +6,7 @@ const { makeIndex, scoreWords } = require('./words');
 
 const MOST = 5;
 const LETTERS = 6500;
+const MOST_EXERCISES = 4;
 const index = makeIndex(pieces);
 
 const makeQuestion = (message, before) => {
@@ -35,23 +36,25 @@ const addFigures = (chosen) => {
     return ans;
 };
 
-const findPieces = async (message, before = '') => {
+const findPieces = async (message, before = '', last = []) => {
     const { way, scores } = await scoreAll(makeQuestion(message, before));
     const order = pieces.map((piece, i) => ({ piece, score: scores[i] }));
     order.sort((a, b) => b.score - a.score);
 
-    const chosen = [];
+    const isShort = splitWords(message).length < 4;
+    const chosen = isShort ? pieces.filter((ele) => last.includes(ele.id)).slice(0, 2) : [];
     let letters = 0;
     for (let i = 0; i < order.length && chosen.length < MOST; i++) {
         const { piece, score } = order[i];
-        if (score <= 0 || letters + piece.text.length > LETTERS) {
+        if (score <= 0 || chosen.includes(piece) || letters + piece.text.length > LETTERS) {
             continue;
         }
         chosen.push(piece);
         letters += piece.text.length;
     }
 
-    return { way, pieces: addFigures(chosen) };
+    const exercises = order.filter((ele) => ele.piece.kind === 'exercise').slice(0, MOST_EXERCISES).map((ele) => ele.piece);
+    return { way, pieces: addFigures(chosen), exercises };
 };
 
 module.exports = { findPieces, makeQuestion };

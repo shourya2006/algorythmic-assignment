@@ -29,7 +29,7 @@ const Tutor = ({ first, onFirst }) => {
         setError('');
         setIsWaiting(true);
 
-        const { error: problem, kind, reply, sources } = await ask(question, before);
+        const { error: problem, kind, reply, code, sources } = await ask(question, before);
         if (now !== turn.current) {
             return;
         }
@@ -39,7 +39,7 @@ const Tutor = ({ first, onFirst }) => {
             setText(question);
             return setError(problem);
         }
-        setMessages([...next, { who: 'tutor', text: reply, kind, sources }]);
+        setMessages([...next, { who: 'tutor', text: reply, code, kind, sources }]);
         if (sources.length > 0) {
             setOpen(sources[0]);
         }
