@@ -108,7 +108,7 @@ const askBackup = async ({ kind, code }, text, used, exercises) => {
     return { problem: isWrong ? `Something in it is wrong. ${reason}` : '', model: ans.model };
 };
 
-const checkReply = async (draft, used, exercises) => {
+const checkReply = async (draft, used, near) => {
     const { kind, reply, code } = draft;
     const problem = checkNames(reply) || checkNumbers(reply) || checkHint(draft);
     if (problem) {
@@ -118,7 +118,8 @@ const checkReply = async (draft, used, exercises) => {
         return { problem: '' };
     }
     const text = code ? `${reply}\n${code}` : reply;
-    const secret = showExercises(exercises);
+    const own = used.filter((ele) => ele.kind === 'exercise' && !near.includes(ele));
+    const secret = showExercises([...own, ...near]);
     const verdict = await guardReply(text, secret, kind === 'hint');
     return verdict || askBackup(draft, text, used, secret);
 };

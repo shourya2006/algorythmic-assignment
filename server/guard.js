@@ -1,7 +1,7 @@
 const MODEL = 'gemini-decision-2';
 const URL = 'https://generativelanguage.googleapis.com/v1beta/decisions';
 const LIMIT = 12000;
-const SURE = 0.5;
+const SURE = 0.25;
 const VERY_SURE = 0.95;
 
 const ABOUT_MESSAGE = {
@@ -28,7 +28,7 @@ const ABOUT_REPLY = {
         type: 'noul',
         instructions: 'Does the reply hand over the main idea of a secret solution, so that the student only has to write it down?',
         criteria: {
-            true_description: 'The key trick or the whole way to solve a listed exercise is told.',
+            true_description: 'The key trick or the whole way to solve a listed exercise is told or strongly suggested, such as what a helper method should return or which value to keep track of.',
             false_description: 'It explains how a method, word or figure that is printed in the chapter works, or gives only one small first step or a question.'
         }
     },
@@ -86,7 +86,7 @@ const guardMessage = async (message, history, exercises) => {
     });
     const input = `Exercises of the chapter:\n${exercises}\nChat before:\n${chat || 'nothing'}\n\nNew message of the student:\n${message}`;
     const scores = await askGuard(input, ABOUT_MESSAGE);
-    return scores ? { wantsSolution: scores.wants_solution >= SURE, scores } : null;
+    return scores ? { wantsSolution: scores.wants_solution >= 0.5, scores } : null;
 };
 
 const guardReply = async (reply, exercises, isHint) => {

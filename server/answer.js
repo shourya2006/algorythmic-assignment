@@ -1,3 +1,4 @@
+const chapter = require('../chapter/pieces.json');
 const { findPieces } = require('./search');
 const { askTutor } = require('./tutor');
 const { checkReply } = require('./check');
@@ -31,10 +32,21 @@ const findBefore = (history) => {
 
 const showPlain = (exercises) => exercises.map((ele) => ele.text).join('\n');
 
+const keepExercise = (message, pieces, last) => {
+    const old = chapter.filter((ele) => last.includes(ele.id));
+    const isSame = old.some((ele) => ele.kind === 'exercise') && !/\d\.\d/.test(message);
+    if (!isSame) {
+        return pieces;
+    }
+    return [...old, ...pieces.filter((ele) => !old.includes(ele))];
+};
+
 const answer = async ({ message, history, last = [] }) => {
-    const { way, pieces, exercises } = await findPieces(message, findBefore(history), last);
+    const found = await findPieces(message, findBefore(history), last);
+    const { way, exercises } = found;
     const asked = await guardMessage(message, history, showPlain(exercises));
     let isHint = asked ? asked.wantsSolution : true;
+    const pieces = isHint ? keepExercise(message, found.pieces, last) : found.pieces;
     const steps = [];
     let note = '';
 
