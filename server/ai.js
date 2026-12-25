@@ -1,6 +1,7 @@
 const PAUSE = 1200;
 const LIMIT = 25000;
 const REST = 60;
+const PATIENCE = 9000;
 
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 
@@ -58,13 +59,17 @@ const gemini = {
 const groq = {
     url: 'https://api.groq.com/openai/v1/chat/completions',
     headers: (key) => ({ authorization: `Bearer ${key}` }),
-    makeBody: (model, { system, input, schema, tokens = 1500 }) => {
+    makeBody: (model, { system, input, schema, tokens = 1500, effort = 'medium' }) => {
         const body = {
             model,
             messages: [{ role: 'system', content: system }, { role: 'user', content: input }],
             max_completion_tokens: tokens,
-            reasoning_effort: 'low'
+            reasoning_effort: effort
         };
+        if (model.startsWith('qwen')) {
+            body.max_completion_tokens = 600;
+            body.reasoning_effort = 'none';
+        }
         if (schema) {
             body.response_format = { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema: closeObjects(schema) } };
         }
@@ -75,8 +80,9 @@ const groq = {
 
 const JOBS = {
     figure: ['gemini-helium'],
-    talk: ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.6-flash', 'openai/gpt-oss-120b'],
-    check: ['gemini-3.5-flash-lite', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b']
+    solve: ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash'],
+    talk: ['gemini-4-hydrogen', 'gemini-3.8-flash', 'qwen/qwen3.8-27b'],
+    check: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']
 };
 
 const resting = new Map();
@@ -117,30 +123,64 @@ const callModel = async ({ service, key, model }, request) => {
     }
 };
 
-const askAi = async (request) => {
+const askModel = async (model, request) => {
+    let ans = await callModel(model, request);
+    if (['busy', 'status 400'].includes(ans.error)) {
+        await wait(PAUSE);
+        ans = await callModel(model, request);
+    }
+    if (!ans.error && request.schema) {
+        try {
+            ans.data = JSON.parse(ans.text);
+        } catch (err) {
+            ans = { error: 'bad form' };
+        }
+    }
+    return ans.error ? { error: `${model.model}: ${ans.error}` } : ans;
+};
+
+const askAi = (request) => new Promise((res) => {
     const models = findModels(request.job);
     const errors = [];
+    let next = 0;
+    let running = 0;
+    let timer = null;
 
-    for (let i = 0; i < models.length; i++) {
-        let ans = await callModel(models[i], request);
-        if (ans.error === 'busy') {
-            await wait(PAUSE);
-            ans = await callModel(models[i], request);
-        }
-        if (!ans.error && request.schema) {
-            try {
-                ans.data = JSON.parse(ans.text);
-            } catch (err) {
-                ans = { error: 'bad form' };
-            }
-        }
+    const finish = (ans) => {
+        clearTimeout(timer);
+        res(ans);
+    };
+
+    const start = async (model) => {
+        running += 1;
+        const ans = await askModel(model, request);
+        running -= 1;
+
         if (!ans.error) {
-            return ans;
+            return finish(ans);
         }
-        errors.push(`${models[i].model}: ${ans.error}`);
+        errors.push(ans.error);
+        if (next < models.length) {
+            next += 1;
+            return start(models[next - 1]);
+        }
+        if (running === 0) {
+            finish({ error: errors.join(', ') });
+        }
+    };
+
+    if (models.length === 0) {
+        return finish({ error: 'all models are resting' });
     }
 
-    return { error: errors.join(', ') || 'all models are resting' };
-};
+    timer = setTimeout(() => {
+        if (next < models.length) {
+            start(models.pop());
+        }
+    }, request.patience || PATIENCE);
+
+    next = 1;
+    start(models[0]);
+});
 
 module.exports = { askAi, wait };
