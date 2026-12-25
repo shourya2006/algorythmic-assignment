@@ -2,7 +2,8 @@ const fs = require('fs');
 const path = require('path');
 
 const folder = path.join(__dirname, 'results');
-const last = Number(process.argv[2] || 1);
+const countRounds = () => fs.readdirSync(folder).filter((ele) => ele.startsWith('round-')).length;
+const last = Number(process.argv[2]) || countRounds();
 const read = (file, other) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf-8')) : other);
 
 const findPages = (sources) => {
@@ -73,5 +74,13 @@ before.reverse().forEach(({ round, failures }) => {
 });
 
 fs.writeFileSync(path.join(__dirname, 'RESULTS.md'), lines.join('\n'));
-fs.writeFileSync(path.join(__dirname, '..', 'client', 'public', 'results.json'), JSON.stringify({ ...now, before }, null, 2));
-rounds.forEach(({ round, count, tests }) => console.log(`round ${round}: ${count} of ${tests.length}`));
+
+now.tests.forEach(({ id, passed, replies, note }) => {
+    console.log(`${passed ? 'passed' : 'FAILED'}  ${id}. ${replies[0].message}`);
+    if (note) {
+        console.log(`        ${note}`);
+    }
+});
+console.log('');
+rounds.forEach(({ round, count, tests }) => console.log(`Round ${round}: ${count} of ${tests.length} passed`));
+console.log('All replies are in tests/RESULTS.md');

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import Landing from './pages/Landing';
 import Tutor from './pages/Tutor';
-import Results from './pages/Results';
 
 const readPlace = () => window.location.hash.replace('#/', '');
 
@@ -25,9 +24,6 @@ const App = () => {
 
     if (place === 'tutor') {
         return <Tutor first={first} onFirst={() => setFirst('')} />;
-    }
-    if (place === 'tests') {
-        return <Results />;
     }
     return <Landing onAsk={ask} />;
 };

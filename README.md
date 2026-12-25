@@ -45,7 +45,7 @@ Put your own keys in `.env`. The two last commands run in two terminals. Then op
 | `npm test` | Checks the parsing, the search, the rules and the route |
 | `npm run search-check` | Asks 14 questions in a student's words and counts how often a right page is in the first 3 |
 | `npm run questions` | Sends the 20 test messages and saves every reply |
-| `npm run publish-results` | Writes the results for the website and `tests/RESULTS.md` |
+| `npm run results` | Prints the test results and writes them to `tests/RESULTS.md` |
 
 ## Where AI was used
 

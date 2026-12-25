@@ -11,7 +11,6 @@ const Landing = ({ onAsk }) => (
     <div className="landing">
         <header className="top">
             <span className="name">Chapter tutor</span>
-            <a href="#/tests">See how it did in 20 tests</a>
         </header>
 
         <main>

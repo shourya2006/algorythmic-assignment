@@ -12,7 +12,7 @@
     "questions": "node --env-file-if-exists=.env tests/run.js",
     "search-check": "node --env-file-if-exists=.env tests/search-check.js",
     "solve": "node --env-file-if-exists=.env scripts/solve.js",
-    "publish-results": "node tests/publish.js"
+    "results": "node tests/results.js"
   },
   "dependencies": {
     "@fontsource/patrick-hand": "^5.3.1",
