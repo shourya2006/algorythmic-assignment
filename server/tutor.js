@@ -53,7 +53,7 @@ const askTutor = async ({ message, history, pieces, note }) => {
     if (note) {
         input += `\n\nYour last reply was not sent to the student. Reason: ${note}\nWrite a new one that gives away less.`;
     }
-    const ans = await askAi({ job: 'talk', system: SYSTEM, input, schema, tokens: 1200 });
+    const ans = await askAi({ job: 'talk', system: SYSTEM, input, schema, tokens: 1200, isGood: (data) => data.reply.trim() !== '' });
     if (ans.error) {
         return ans;
     }
@@ -62,4 +62,4 @@ const askTutor = async ({ message, history, pieces, note }) => {
     return { kind, task, reply: reply.trim(), used: used.filter((ele) => ids.includes(ele)), model: ans.model };
 };
 
-module.exports = { askTutor };
+module.exports = { askTutor, SYSTEM, schema };

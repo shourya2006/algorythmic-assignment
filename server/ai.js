@@ -1,7 +1,7 @@
 const PAUSE = 1200;
 const LIMIT = 25000;
 const REST = 60;
-const PATIENCE = 9000;
+const PATIENCE = 5000;
 
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 
@@ -81,7 +81,7 @@ const groq = {
 const JOBS = {
     figure: ['gemini-helium'],
     solve: ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash'],
-    talk: ['gemini-4-hydrogen', 'gemini-3.8-flash', 'qwen/qwen3.8-27b'],
+    talk: ['gemini-3.5-flash-lite', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'],
     check: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']
 };
 
@@ -135,6 +135,9 @@ const askModel = async (model, request) => {
         } catch (err) {
             ans = { error: 'bad form' };
         }
+        if (ans.data && request.isGood && !request.isGood(ans.data)) {
+            ans = { error: 'empty' };
+        }
     }
     return ans.error ? { error: `${model.model}: ${ans.error}` } : ans;
 };
@@ -183,4 +186,10 @@ const askAi = (request) => new Promise((res) => {
     start(models[0]);
 });
 
-module.exports = { askAi, wait };
+const askWith = (model, request) => {
+    const isGemini = model.startsWith('gemini');
+    const key = isGemini ? process.env.GEMINI_KEY : process.env.GROQ_KEY;
+    return askModel({ service: isGemini ? gemini : groq, key, model }, request);
+};
+
+module.exports = { askAi, askWith, wait };
