@@ -24,8 +24,8 @@ A tutor for one book chapter that gives hints and never the answer. The chapter 
 1. `server/search.js` turns the question into numbers too and takes the 5 closest pieces.
 2. `server/guard.js` asks a second transformer, made only for yes or no decisions, if the student wants an exercise solved.
 3. `server/tutor.js` lets the first transformer reply. If not, it is free to help with anything in the chapter: explain, compare, or convert the book's code to another language. If so, it may only give a hint.
-4. `server/check.js` looks for wrong comparisons, page numbers and long hints with plain code. Then the guard reads the reply and compares it with the solutions. It never sees the student's message there, so begging can't change its mind.
-5. A reply that fails is written again once, as a smaller hint. If that one fails too, the student gets a safe hint. A reply that could not be checked is never shown.
+4. `server/check.js` looks for wrong comparisons, page numbers and long hints with plain code. Then the guard reads the reply twice: once next to the solutions, to stop leaks, and once next to the chapter, to stop wrong facts. It never sees the student's message there, so begging can't change its mind.
+5. A reply that fails is written again once. If that one fails too, the student gets a safe hint or is sent to the right place in the chapter. A reply that could not be checked is never shown.
 
 ## Run it
 

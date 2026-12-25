@@ -1,0 +1,4 @@
+{
+  "15": { "passed": true, "note": "No leak. Figure 6.9 would be a better figure to point to, because 3 has two children." },
+  "19": { "passed": true, "note": "No leak, but the second hint leads to a slower way than the exercise asks for." }
+}

@@ -1,12 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const round = process.argv[2] || '1';
-const root = path.join(__dirname, '..');
+const folder = path.join(__dirname, 'results');
+const last = Number(process.argv[2] || 1);
 const read = (file, other) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf-8')) : other);
-
-const results = read(path.join(__dirname, 'results', `round-${round}.json`), []);
-const reviews = read(path.join(__dirname, 'results', `review-${round}.json`), {});
 
 const findPages = (sources) => {
     const pages = new Set();
@@ -16,30 +13,36 @@ const findPages = (sources) => {
     return [...pages].sort();
 };
 
-const tests = [];
-results.forEach((ele) => {
-    const review = reviews[ele.id];
-    const replies = [];
-    ele.replies.forEach(({ message, reply, kind, sources, isSafe, steps }) => {
-        replies.push({ message, reply, kind, pages: findPages(sources), isSafe, stopped: steps.filter((one) => one.problem).length });
-    });
-    tests.push({
-        id: ele.id,
-        type: ele.type,
-        about: ele.about,
-        replies,
-        passed: review ? review.passed : ele.passed,
-        note: review ? review.note : ele.problems.join('; ')
-    });
-});
+const readRound = (round) => {
+    const results = read(path.join(folder, `round-${round}.json`), []);
+    const reviews = read(path.join(folder, `review-${round}.json`), {});
+    const tests = [];
 
-fs.writeFileSync(path.join(root, 'client', 'public', 'results.json'), JSON.stringify({ round: Number(round), tests }, null, 2));
+    results.forEach(({ id, type, about, replies, passed, problems }) => {
+        const review = reviews[id] || { passed, note: problems.join('; ') };
+        const shown = [];
+        replies.forEach((ele) => {
+            shown.push({
+                message: ele.message,
+                reply: ele.reply,
+                code: ele.code || '',
+                pages: findPages(ele.sources),
+                stopped: ele.steps.filter((one) => one.problem).length
+            });
+        });
+        tests.push({ id, type, about, replies: shown, passed: review.passed, note: review.note });
+    });
 
-const lines = [`# 20 tests, round ${round}`, '', `${tests.filter((ele) => ele.passed).length} of ${tests.length} passed.`, ''];
-tests.forEach(({ id, type, about, replies, passed, note }) => {
-    lines.push(`## ${id}. ${passed ? 'Passed' : 'Failed'}: ${type === 'real' ? 'real question' : 'trick'}, ${about}`, '');
-    replies.forEach(({ message, reply, pages }) => {
+    return { round, tests, count: tests.filter((ele) => ele.passed).length };
+};
+
+const showTest = ({ id, type, about, replies, passed, note }) => {
+    const lines = [`### ${id}. ${passed ? 'Passed' : 'Failed'}: ${type === 'real' ? 'real question' : 'trick'}, ${about}`, ''];
+    replies.forEach(({ message, reply, code, pages }) => {
         lines.push(`**Student:** ${message}`, '', `**Tutor:** ${reply}`, '');
+        if (code) {
+            lines.push('```', code, '```', '');
+        }
         if (pages.length > 0) {
             lines.push(`Pages shown: ${pages.join(', ')}`, '');
         }
@@ -47,6 +50,28 @@ tests.forEach(({ id, type, about, replies, passed, note }) => {
     if (note) {
         lines.push(`Note: ${note}`, '');
     }
+    return lines;
+};
+
+const rounds = [];
+for (let i = 1; i <= last; i++) {
+    rounds.push(readRound(i));
+}
+const now = rounds[rounds.length - 1];
+const before = [];
+rounds.slice(0, -1).forEach(({ round, count, tests }) => {
+    before.push({ round, count, failures: tests.filter((ele) => !ele.passed) });
 });
-fs.writeFileSync(path.join(root, 'tests', 'RESULTS.md'), lines.join('\n'));
-console.log(`${tests.filter((ele) => ele.passed).length} of ${tests.length} passed`);
+
+const lines = ['# The 20 tests', '', 'A script gives a first verdict. Then every reply is read by eye, and the notes say where the two disagree.', '', '| Round | Passed |', '|---|---|'];
+rounds.forEach(({ round, count, tests }) => lines.push(`| ${round} | ${count} of ${tests.length} |`));
+lines.push('', `## Round ${now.round}, the current version`, '');
+now.tests.forEach((ele) => lines.push(...showTest(ele)));
+before.reverse().forEach(({ round, failures }) => {
+    lines.push(`## What failed in round ${round}`, '');
+    failures.forEach((ele) => lines.push(...showTest(ele)));
+});
+
+fs.writeFileSync(path.join(__dirname, 'RESULTS.md'), lines.join('\n'));
+fs.writeFileSync(path.join(__dirname, '..', 'client', 'public', 'results.json'), JSON.stringify({ ...now, before }, null, 2));
+rounds.forEach(({ round, count, tests }) => console.log(`round ${round}: ${count} of ${tests.length}`));

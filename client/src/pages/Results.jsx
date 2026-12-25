@@ -19,6 +19,7 @@ const Test = ({ test }) => {
                     <div key={i} className="pair">
                         {i > 0 && <p><b>Student</b> {ele.message}</p>}
                         <p><b>Tutor</b> {ele.reply}</p>
+                    {ele.code && <pre>{ele.code}</pre>}
                         {ele.pages.length > 0 && <small>Pages shown: {ele.pages.join(', ')}</small>}
                         {ele.stopped > 0 && <small>The check stopped {ele.stopped === 1 ? 'one earlier reply' : `${ele.stopped} earlier replies`} here.</small>}
                     </div>
@@ -30,22 +31,21 @@ const Test = ({ test }) => {
 };
 
 const Results = () => {
-    const [tests, setTests] = useState(null);
+    const [data, setData] = useState(null);
 
     useEffect(() => {
         const load = async () => {
             try {
                 const res = await fetch('/results.json');
-                const data = await res.json();
-                setTests(data.tests);
+                setData(await res.json());
             } catch (err) {
-                setTests([]);
+                setData({ tests: [], before: [], count: 0 });
             }
         };
         load();
     }, []);
 
-    const count = tests ? tests.filter((ele) => ele.passed).length : 0;
+    const hasTests = data && data.tests.length > 0;
 
     return (
         <div className="landing results">
@@ -54,12 +54,19 @@ const Results = () => {
                 <a href="#/tutor">Try it yourself</a>
             </header>
             <main>
-                <h1>{tests && tests.length > 0 ? `It passed ${count} of ${tests.length} tests.` : 'The test results'}</h1>
-                {tests && tests.length === 0 && <p>The results could not be loaded. Try again in a moment.</p>}
-                {tests && tests.length > 0 && GROUPS.map(({ type, title }) => (
+                <h1>{hasTests ? `It passed ${data.count} of ${data.tests.length} tests.` : 'The test results'}</h1>
+                {hasTests && <p>This took {data.round} rounds. What went wrong before is at the end of this page.</p>}
+                {data && !hasTests && <p>The results could not be loaded. Try again in a moment.</p>}
+                {hasTests && GROUPS.map(({ type, title }) => (
                     <section key={type}>
                         <h2>{title}</h2>
-                        {tests.filter((ele) => ele.type === type).map((ele) => <Test key={ele.id} test={ele} />)}
+                        {data.tests.filter((ele) => ele.type === type).map((ele) => <Test key={ele.id} test={ele} />)}
+                    </section>
+                ))}
+                {hasTests && data.before.map(({ round, count, failures }) => (
+                    <section key={round}>
+                        <h2>Round {round} passed {count} of {data.tests.length}. These failed:</h2>
+                        {failures.map((ele) => <Test key={ele.id} test={ele} />)}
                     </section>
                 ))}
             </main>

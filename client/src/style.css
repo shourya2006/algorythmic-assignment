@@ -70,7 +70,10 @@ footer { padding: 20px 0 32px; color: var(--quiet); font-size: 17px; }
 .test summary::-webkit-details-marker { display: none; }
 .test small { color: var(--quiet); font-size: 17px; }
 .test summary small { color: var(--green); }
-.test summary .failed, .note { color: var(--bad); }
+.test summary .failed { color: var(--bad); }
+.note { color: var(--quiet); }
+.pair pre { margin: 0; padding: 10px 12px; overflow-x: auto; background: #eef3f1; border-radius: 5px; font: 15px/1.5 ui-monospace, Menlo, monospace; }
+.results main > p { color: var(--quiet); }
 .test b { font-weight: 400; color: var(--green); margin-right: 6px; }
 .pair { display: grid; gap: 6px; padding-top: 12px; }
 .pair p { white-space: pre-wrap; overflow-wrap: anywhere; }
