@@ -27,7 +27,7 @@ const namePages = ({ boxes }) => {
     return first === last ? `Page ${first}` : `Pages ${first} and ${last}`;
 };
 
-const Reply = ({ message, open, onOpen }) => {
+const Reply = ({ message, open, onOpen, onGrow }) => {
     const { kind, text, code, sources } = message;
     const figure = sources.find((ele) => ele.image);
 
@@ -36,7 +36,7 @@ const Reply = ({ message, open, onOpen }) => {
             {KINDS[kind] && <span className={`kind ${kind}`}>{KINDS[kind]}</span>}
             {showText(text)}
             {code && <pre>{code}</pre>}
-            {figure && <img className="figure" src={`/${figure.image}`} alt={`${figure.title} from the book`} />}
+            {figure && <img className="figure" src={`/${figure.image}`} alt={`${figure.title} from the book`} onLoad={onGrow} />}
             <div className="sources">
                 {sources.map((ele, i) => {
                     const isOpen = open && open.id === ele.id;

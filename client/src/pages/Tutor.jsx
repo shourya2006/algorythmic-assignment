@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Box from '../doodle/Box';
+import Line from '../doodle/Line';
+import STARTERS from '../starters';
 import Reply from './Reply';
 import Book from './Book';
 import Mic from './Mic';
@@ -56,9 +58,13 @@ const Tutor = ({ first, onFirst }) => {
         }
     }, []);
 
-    useEffect(() => {
-        end.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }, [messages, isWaiting]);
+    const showEnd = () => {
+        if (end.current) {
+            end.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+    };
+
+    useEffect(showEnd, [messages, isWaiting]);
 
     const startAgain = () => {
         turn.current += 1;
@@ -100,17 +106,23 @@ const Tutor = ({ first, onFirst }) => {
                 <a className="name" href="#/">Chapter tutor</a>
                 <button className="plain" onClick={startAgain}>New chat</button>
             </header>
+            <Line />
 
             <main className="desk">
                 <section className="chat" aria-label="Chat with the tutor">
                     <div className="talk" role="log">
                         {messages.length === 0 && !isWaiting && (
-                            <p className="empty">Ask about anything in the chapter: a word, a diagram, a piece of code or an exercise you are stuck on.</p>
+                            <div className="empty">
+                                <p>Ask about anything in the chapter: a word, a diagram, a piece of code or an exercise you are stuck on.</p>
+                                {STARTERS.map(({ text: starter }) => (
+                                    <button key={starter} className="plain" onClick={() => send(starter, [])}>{starter}</button>
+                                ))}
+                            </div>
                         )}
                         {messages.map((ele, i) => (
                             ele.who === 'student'
                                 ? <Box key={i} className="mine" seed={i + 2} color="var(--soft)" fill="var(--soft)">{ele.text}</Box>
-                                : <Reply key={i} message={ele} open={open} onOpen={show} />
+                                : <Reply key={i} message={ele} open={open} onOpen={show} onGrow={i === messages.length - 1 ? showEnd : undefined} />
                         ))}
                         {isWaiting && <p className="waiting">Looking through the chapter<span>.</span><span>.</span><span>.</span></p>}
                         <div ref={end} />
@@ -132,10 +144,10 @@ const Tutor = ({ first, onFirst }) => {
                             <Mic key={turnOver} onText={addSpeech} onError={setError} onBusy={setIsSpeaking} />
                             <Box as="button" type="submit" className="button" fill="var(--mint)" color="var(--green)" seed={3} disabled={isWaiting || isSpeaking}>Send</Box>
                         </Box>
-                        <small>Google and Groq run the AI and turn recordings into text. Google may use what you send here to improve its products.</small>
                     </form>
                 </section>
 
+                <Line isTall />
                 <Book open={open} isShown={isShown} onClose={() => setIsShown(false)} />
             </main>
         </div>

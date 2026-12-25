@@ -4,6 +4,14 @@ import Box from '../doodle/Box';
 const FIRST = 133;
 const LAST = 151;
 
+const TITLE = 2.4;
+
+const placeMark = (box, id) => {
+    const isCode = id.startsWith('code') && box.top > 10;
+    const top = box.top - (isCode ? TITLE : 0.6);
+    return { top: `${top}%`, height: `${box.bottom - top + 0.9}%` };
+};
+
 const Book = ({ open, isShown, onClose }) => {
     const [page, setPage] = useState(FIRST);
     const sheet = useRef(null);
@@ -34,7 +42,7 @@ const Book = ({ open, isShown, onClose }) => {
                 <div className="paper">
                     <img src={`/pages/${page}.webp`} alt={`Page ${page} of the chapter Binary Trees`} width="950" height="1426" />
                     {marks.map((ele) => (
-                        <Box key={`${page}-${ele.top}`} className="mark" color="var(--green)" fill="rgba(127, 214, 164, 0.2)" radius={10} seed={5} style={{ top: `${ele.top - 0.6}%`, height: `${ele.bottom - ele.top + 1.2}%` }} />
+                        <Box key={`${page}-${ele.top}`} className="mark" color="var(--green)" fill="rgba(127, 214, 164, 0.2)" radius={10} seed={5} style={placeMark(ele, open.id)} />
                     ))}
                 </div>
             </div>
