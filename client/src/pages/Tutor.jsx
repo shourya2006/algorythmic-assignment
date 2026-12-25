@@ -4,6 +4,7 @@ import Icon from '../doodle/Icon';
 import Line from '../doodle/Line';
 import Starters from './Starters';
 import Reply from './Reply';
+import Thinking from './Thinking';
 import Book from './Book';
 import Mic from './Mic';
 import Quote from './Quote';
@@ -182,7 +183,7 @@ const Tutor = ({ id, first, onFirst }) => {
                                 </Box>
                                 : <Reply key={i} message={ele} open={open} onOpen={show} onGrow={i === messages.length - 1 ? showEnd : undefined} />
                         ))}
-                        {isWaiting && <div className="reply waiting"><span className="face"><Icon name="logo" size={24} /></span><p>Looking through the chapter<span>.</span><span>.</span><span>.</span></p></div>}
+                        {isWaiting && <Thinking />}
                         <div ref={end} />
                     </div>
 

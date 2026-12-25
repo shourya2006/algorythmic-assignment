@@ -125,10 +125,16 @@ footer { padding: 20px 0 28px; color: var(--quiet); font-size: 15px; }
 .source small { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--quiet); font-size: 14px; font-weight: 400; }
 
 .waiting p { padding-top: 5px; color: var(--quiet); }
-.waiting p span { animation: blink 1.2s infinite; }
-.waiting p span:nth-child(2) { animation-delay: 0.2s; }
-.waiting p span:nth-child(3) { animation-delay: 0.4s; }
-@keyframes blink { 50% { opacity: 0; } }
+.growing { animation: grow 2.8s linear infinite; }
+.growing path { stroke-dasharray: 1 2; stroke-dashoffset: calc(1.1px * (1 - clamp(0, var(--grown) - var(--at), 1))); }
+.shine { color: transparent; background: linear-gradient(100deg, var(--quiet) 42%, var(--path) 50%, var(--quiet) 58%) 100% 0 / 300% 100%; background-clip: text; -webkit-background-clip: text; animation: shine 2.8s linear infinite; }
+.waiting i { display: inline-block; margin-left: 1px; font-style: normal; animation: hop 1.4s ease-in-out infinite; }
+.waiting i:nth-of-type(2) { animation-delay: 0.16s; }
+.waiting i:nth-of-type(3) { animation-delay: 0.32s; }
+@property --grown { syntax: '<number>'; inherits: true; initial-value: 5; }
+@keyframes grow { 0% { --grown: 0; opacity: 1; } 64% { --grown: 5; } 86% { --grown: 5; opacity: 1; } 100% { --grown: 5; opacity: 0; } }
+@keyframes shine { to { background-position: 0 0; } }
+@keyframes hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-5px); } }
 
 form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 6px 4px 22px; }
 .write { display: flex; align-items: flex-end; gap: 8px; padding: 12px 12px 12px 18px; }
@@ -221,6 +227,6 @@ form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding:
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .walk, .waiting p span { animation: none; }
+    .walk, .growing, .shine, .waiting i { animation: none; }
     .button, .starter, .old-chat { transition: none; }
 }
