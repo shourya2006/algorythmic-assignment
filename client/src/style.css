@@ -67,7 +67,7 @@ footer { padding: 20px 0 32px; color: var(--quiet); font-size: 17px; }
 .plain { text-decoration: underline; text-underline-offset: 4px; color: var(--green); }
 
 .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; min-height: 0; }
-.chat { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.chat { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
 .talk { display: flex; flex-direction: column; gap: 22px; overflow-y: auto; padding: 14px 10px 20px 4px; }
 .empty { color: var(--quiet); max-width: 25em; font-size: 24px; margin: auto 0; }
 .mine { align-self: flex-end; max-width: 85%; padding: 8px 16px 10px; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -89,7 +89,7 @@ footer { padding: 20px 0 32px; color: var(--quiet); font-size: 17px; }
 .waiting span:nth-child(3) { animation-delay: 0.4s; }
 @keyframes blink { 50% { opacity: 0; } }
 
-form { display: grid; gap: 8px; padding: 10px 4px 18px; }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 4px 18px; }
 .write { display: flex; align-items: flex-end; gap: 12px; padding: 10px 12px 12px 16px; }
 .write textarea { flex: 1; min-width: 0; font: inherit; color: inherit; border: 0; outline: 0; background: none; resize: none; }
 .write textarea::placeholder { color: var(--quiet); }
@@ -123,7 +123,8 @@ form small { color: var(--quiet); font-size: 16px; }
     .desk { grid-template-columns: minmax(0, 1fr); }
     .book { display: none; }
     .book.shown { display: grid; position: fixed; inset: 0; z-index: 5; background: var(--paper); padding: 12px; }
-    .hearing { position: absolute; right: 0; bottom: calc(100% + 6px); background: var(--paper); }
+    .write { flex-wrap: wrap; justify-content: flex-end; }
+    .write textarea { flex: 1 0 100%; }
     .turn .close { display: block; font-size: 19px; color: var(--green); text-decoration: underline; text-underline-offset: 4px; }
 }
 
