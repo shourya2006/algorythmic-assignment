@@ -4,6 +4,7 @@ const { isAllowed } = require('./limit');
 const { listen, findEnding } = require('./voice');
 
 const LONGEST = 1000;
+const LONGEST_QUOTE = 1200;
 const LONGEST_OLD = 2500;
 const LAST = 8;
 
@@ -24,8 +25,16 @@ const readHistory = (history) => {
     return ans;
 };
 
+const addQuote = (message, quote) => {
+    if (!quote || typeof quote.text !== 'string' || quote.text.trim() === '') {
+        return message;
+    }
+    const page = Number.isInteger(quote.page) ? `, page ${quote.page}` : '';
+    return `About this part of the chapter${page}:\n"${quote.text.trim().slice(0, LONGEST_QUOTE)}"\n${message}`;
+};
+
 app.post('/api/ask', async (req, res) => {
-    const { message, history } = req.body || {};
+    const { message, quote, history } = req.body || {};
 
     if (typeof message !== 'string' || message.trim() === '') {
         return res.status(400).json({ message: 'Write a question first.' });
@@ -38,7 +47,7 @@ app.post('/api/ask', async (req, res) => {
     }
 
     try {
-        const { error, kind, reply, code, sources, steps } = await answer({ message: message.trim(), history: readHistory(history) });
+        const { error, kind, reply, code, sources, steps } = await answer({ message: addQuote(message.trim(), quote), history: readHistory(history) });
         if (error) {
             console.log('no reply:', error);
             return res.status(503).json({ message: 'The tutor needs a short rest because many people are asking. Try again in a minute.' });

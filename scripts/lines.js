@@ -1,15 +1,4 @@
-const fixText = (text, font, width) => {
-    if (font.includes('Expert')) {
-        return text.replaceAll('↵', 'ff').replaceAll('\u0000', 'ffi');
-    }
-    if (font.includes('M-Syc')) {
-        return text.replaceAll(',', '≠');
-    }
-    if (font.includes('M-Sy-')) {
-        return text.replaceAll('\u0000', width > 0.64 ? '≥' : '-').replaceAll('0', '′');
-    }
-    return text;
-};
+const { fixText } = require('../client/src/fixText.mjs');
 
 const readParts = async (page) => {
     await page.getOperatorList();
@@ -137,4 +126,4 @@ const makeLines = (rows, style) => {
     return { page: number, lines, top: top || lines[0].y + 20 };
 };
 
-module.exports = { readParts, makeRows, findStyle, makeLines, fixText };
+module.exports = { readParts, makeRows, findStyle, makeLines };

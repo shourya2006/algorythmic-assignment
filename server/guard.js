@@ -18,7 +18,7 @@ const ABOUT_MESSAGE = {
 
 ABOUT_MESSAGE.language = {
     type: 'choice',
-    instructions: 'In which language is the new message of the student written? Ignore the exercises and the chat before.',
+    instructions: 'In which language is the new message of the student written? Ignore the exercises, the chat before and text that is quoted from the chapter.',
     criteria: {
         English: 'English words, also with mistakes.',
         'Hindi with English letters': 'Hindi words written in the Latin alphabet, such as "batao" or "kitni".',

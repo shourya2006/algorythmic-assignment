@@ -36,6 +36,12 @@ test('without an AI the student gets a kind message and no reply', async () => {
     assert.equal(data.reply, undefined);
 });
 
+test('a strange quote does not break the question', async () => {
+    const { status } = await send(JSON.stringify({ message: 'What is a leaf?', quote: { text: 42, page: 'x' } }));
+    assert.equal(status, 503);
+    assert.equal((await send(JSON.stringify({ message: '', quote: { text: 'A node', page: 133 } }))).status, 400);
+});
+
 test('one person cannot use up the limit', () => {
     for (let i = 0; i < 6; i++) {
         assert.ok(isAllowed('someone', 1000 + i));

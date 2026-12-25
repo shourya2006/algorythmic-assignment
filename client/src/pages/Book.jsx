@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Box from '../doodle/Box';
+import PdfPage from './PdfPage';
 
 const FIRST = 133;
 const LAST = 151;
@@ -12,7 +13,7 @@ const placeMark = (box, id) => {
     return { top: `${top}%`, height: `${box.bottom - top + 0.9}%` };
 };
 
-const Book = ({ open, isShown, onClose }) => {
+const Book = ({ open, isShown, onClose, onQuote }) => {
     const [page, setPage] = useState(FIRST);
     const sheet = useRef(null);
 
@@ -39,12 +40,11 @@ const Book = ({ open, isShown, onClose }) => {
                 <button className="close" onClick={onClose}>Back to the chat</button>
             </div>
             <div className="sheet" ref={sheet}>
-                <div className="paper">
-                    <img src={`/pages/${page}.webp`} alt={`Page ${page} of the chapter Binary Trees`} width="950" height="1426" />
+                <PdfPage page={page} first={FIRST} onQuote={onQuote}>
                     {marks.map((ele) => (
                         <Box key={`${page}-${ele.top}`} className="mark" color="var(--green)" fill="rgba(127, 214, 164, 0.2)" radius={10} seed={5} style={placeMark(ele, open.id)} />
                     ))}
-                </div>
+                </PdfPage>
             </div>
         </aside>
     );
