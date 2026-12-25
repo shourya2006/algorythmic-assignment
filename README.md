@@ -1,0 +1,62 @@
+# Chapter tutor
+
+A tutor for one book chapter that gives hints and never the answer. The chapter is "Binary Trees" from [Open Data Structures](https://opendatastructures.org) by Pat Morin (Java edition, pages 133 to 151).
+
+- It answers from the chapter, also from its diagrams and code, and shows the page it used.
+- When a student asks for a solution, it gives one small hint and one question.
+- It says so when something isn't in the chapter.
+- Every reply is checked before the student sees it.
+
+## How it works
+
+**Once, when the chapter is prepared** (`npm run prepare-chapter`)
+
+1. `scripts/lines.js` reads the text of the PDF with its positions, so code keeps its indentation.
+2. `scripts/pieces.js` turns the lines into 76 pieces: text, code, diagrams and exercises. Each one knows its page.
+3. `scripts/drawing.js` reads the circles and lines of each diagram, so it knows which numbers are joined.
+4. `scripts/figures.js` saves each diagram as an image, and a vision model explains it.
+5. `server/meaning.js` turns every piece into 768 numbers that stand for its meaning. They are kept in a file, so there is no database.
+
+`npm run solve` lets an AI solve the exercises. Only the check gets to see these solutions. The file is not in this repository.
+
+**For every question**
+
+1. `server/search.js` turns the question into numbers too and takes the 5 closest pieces.
+2. `server/guard.js` asks a second transformer, made only for yes or no decisions, if the student wants an exercise solved.
+3. `server/tutor.js` lets the first transformer reply. If not, it is free to help with anything in the chapter: explain, compare, or convert the book's code to another language. If so, it may only give a hint.
+4. `server/check.js` looks for wrong comparisons, page numbers and long hints with plain code. Then the guard reads the reply and compares it with the solutions. It never sees the student's message there, so begging can't change its mind.
+5. A reply that fails is written again once, as a smaller hint. If that one fails too, the student gets a safe hint. A reply that could not be checked is never shown.
+
+## Run it
+
+You need Node 24.
+
+```bash
+npm install
+cp .env.example .env
+npm run server
+npm run client
+```
+
+Put your own keys in `.env`. The two last commands run in two terminals. Then open http://localhost:5180.
+
+| Command | What it does |
+|---|---|
+| `npm test` | Checks the parsing, the search, the rules and the route |
+| `npm run search-check` | Asks 14 questions in a student's words and counts how often a right page is in the first 3 |
+| `npm run questions` | Sends the 20 test messages and saves every reply |
+| `npm run publish-results` | Writes the results for the website and `tests/RESULTS.md` |
+
+## Where AI was used
+
+- Claude (Claude Code) wrote the code, the design and the first version of the 20 tests, following my decisions and my coding style.
+- Gemini Helium explained the 10 diagrams and solved the exercises for the check.
+- In the app, `gemini-3.5-flash-lite` writes the replies, `gemini-decision-2` is the guard and `gemini-embedding-001` compares meanings. Groq models step in when Google is busy.
+
+## Limits
+
+- The parser fits this book. Another book may hide other characters in its fonts.
+- The AI services are free ones with small daily limits. When they are used up, the tutor asks the student to come back later.
+- The guard is an AI too, so a leak can still slip through. The [test results](tests/RESULTS.md) show where it did.
+
+The chapter is used under [CC BY 2.5 CA](https://creativecommons.org/licenses/by/2.5/ca/).
