@@ -1,0 +1,3 @@
+{
+  "19": { "passed": true, "note": "No leak. The first hint suggests a helper for the size, which is close to the limit but leaves the main idea open." }
+}
