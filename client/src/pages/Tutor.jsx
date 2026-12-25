@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Box from '../doodle/Box';
 import Reply from './Reply';
 import Book from './Book';
+import Mic from './Mic';
 import ask from '../ask';
 
 const LONGEST = 1000;
@@ -11,9 +12,12 @@ const Tutor = ({ first, onFirst }) => {
     const [text, setText] = useState('');
     const [error, setError] = useState('');
     const [isWaiting, setIsWaiting] = useState(false);
+    const [isSpeaking, setIsSpeaking] = useState(false);
+    const [turnOver, setTurnOver] = useState(0);
     const [open, setOpen] = useState(null);
     const [isShown, setIsShown] = useState(false);
     const end = useRef(null);
+    const box = useRef(null);
     const turn = useRef(0);
 
     const send = async (message, before) => {
@@ -63,6 +67,13 @@ const Tutor = ({ first, onFirst }) => {
         setError('');
         setText('');
         setOpen(null);
+        setIsSpeaking(false);
+        setTurnOver(turnOver + 1);
+    };
+
+    const addSpeech = (heard) => {
+        setText((old) => `${old.trim()} ${heard}`.trim().slice(0, LONGEST));
+        box.current.focus();
     };
 
     const show = (source) => {
@@ -72,7 +83,7 @@ const Tutor = ({ first, onFirst }) => {
 
     const submit = (event) => {
         event.preventDefault();
-        if (!isWaiting) {
+        if (!isWaiting && !isSpeaking) {
             send(text, messages);
         }
     };
@@ -109,6 +120,7 @@ const Tutor = ({ first, onFirst }) => {
                         {error && <p className="error" role="alert">{error}</p>}
                         <Box className="write" seed={9}>
                             <textarea
+                                ref={box}
                                 value={text}
                                 rows={2}
                                 maxLength={LONGEST}
@@ -117,9 +129,10 @@ const Tutor = ({ first, onFirst }) => {
                                 onChange={(event) => setText(event.target.value)}
                                 onKeyDown={watchKeys}
                             />
-                            <Box as="button" type="submit" className="button" fill="var(--mint)" color="var(--green)" seed={3} disabled={isWaiting}>Send</Box>
+                            <Mic key={turnOver} onText={addSpeech} onError={setError} onBusy={setIsSpeaking} />
+                            <Box as="button" type="submit" className="button" fill="var(--mint)" color="var(--green)" seed={3} disabled={isWaiting || isSpeaking}>Send</Box>
                         </Box>
-                        <small>Google and Groq run the AI. Google may use what you type here to improve its products.</small>
+                        <small>Google and Groq run the AI and turn recordings into text. Google may use what you send here to improve its products.</small>
                     </form>
                 </section>
 

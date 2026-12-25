@@ -6,6 +6,7 @@
     --mint: #dff3e6;
     --paper: #ffffff;
     --bad: #a83a22;
+    --warm: #fbe9e4;
 }
 
 * { box-sizing: border-box; }
@@ -95,6 +96,15 @@ form { display: grid; gap: 8px; padding: 10px 4px 18px; }
 .write:focus-within { outline: 2px dashed var(--path); outline-offset: 5px; border-radius: 14px; }
 .write .button { color: var(--green); }
 .write .button:disabled { opacity: 0.5; cursor: default; }
+.speak { position: relative; display: flex; align-items: center; gap: 10px; flex: none; }
+.hearing, .clock { color: var(--bad); font-size: 17px; white-space: nowrap; }
+.clock { font-variant-numeric: tabular-nums; }
+.mic { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; color: var(--green); }
+.mic.on { color: var(--bad); }
+.mic:disabled { opacity: 0.5; cursor: default; }
+.mic svg:last-child { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ring { position: absolute; inset: 0; border-radius: 50%; z-index: -2; transition: transform 0.1s linear; }
+.mic.on .ring { background: var(--warm); }
 form small { color: var(--quiet); font-size: 16px; }
 .error { color: var(--bad); }
 
@@ -113,6 +123,7 @@ form small { color: var(--quiet); font-size: 16px; }
     .desk { grid-template-columns: minmax(0, 1fr); }
     .book { display: none; }
     .book.shown { display: grid; position: fixed; inset: 0; z-index: 5; background: var(--paper); padding: 12px; }
+    .hearing { position: absolute; right: 0; bottom: calc(100% + 6px); background: var(--paper); }
     .turn .close { display: block; font-size: 19px; color: var(--green); text-decoration: underline; text-underline-offset: 4px; }
 }
 

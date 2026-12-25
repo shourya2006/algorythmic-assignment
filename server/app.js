@@ -1,6 +1,7 @@
 const express = require('express');
 const { answer } = require('./answer');
 const { isAllowed } = require('./limit');
+const { listen, findEnding } = require('./voice');
 
 const LONGEST = 1000;
 const LAST = 8;
@@ -48,6 +49,28 @@ app.post('/api/ask', async (req, res) => {
         console.log(err);
         return res.status(500).json({ message: 'Something went wrong on our side. Ask again.' });
     }
+});
+
+app.post('/api/voice', express.raw({ type: 'audio/*', limit: '4mb' }), async (req, res) => {
+    const type = req.headers['content-type'] || '';
+
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0 || !findEnding(type)) {
+        return res.status(400).json({ message: 'That recording could not be read. Try again or type your question.' });
+    }
+    if (!isAllowed(`voice ${req.ip}`)) {
+        return res.status(429).json({ message: 'That was a lot of recordings at once. Wait a minute or type your question.' });
+    }
+
+    const { error, text, by } = await listen(req.body, type);
+    if (error) {
+        console.log('not heard:', error);
+        return res.status(503).json({ message: 'I could not listen just now. Try again or type your question.' });
+    }
+    if (text === '') {
+        return res.status(422).json({ message: 'I did not hear anything. Try again a little closer to the microphone.' });
+    }
+    console.log(`heard by ${by}`);
+    return res.status(200).json({ text });
 });
 
 app.use((err, req, res, next) => {

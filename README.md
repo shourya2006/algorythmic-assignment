@@ -27,6 +27,10 @@ A tutor for one book chapter that gives hints and never the answer. The chapter 
 4. `server/check.js` looks for wrong comparisons, page numbers and long hints with plain code. Then the guard reads the reply twice: once next to the solutions, to stop leaks, and once next to the chapter, to stop wrong facts. It never sees the student's message there, so begging can't change its mind.
 5. A reply that fails is written again once. If that one fails too, the student gets a safe hint or is sent to the right place in the chapter. A reply that could not be checked is never shown.
 
+**When a student speaks** (`server/voice.js`)
+
+The microphone button records the question, and Whisper turns it into text in the box, so the student can correct it before sending. The browser measures the volume first, because Whisper makes up words when nobody speaks. If Whisper is not available, Gemini Transcribe takes over.
+
 ## Run it
 
 You need Node 24.
@@ -51,7 +55,7 @@ Put your own keys in `.env`. The two last commands run in two terminals. Then op
 
 - Claude (Claude Code) wrote the code, the design and the first version of the 20 tests, following my decisions and my coding style.
 - Gemini Helium explained the 10 diagrams and solved the exercises for the check.
-- In the app, `gemini-3.5-flash-lite` writes the replies, `gemini-decision-2` is the guard and `gemini-embedding-001` compares meanings. Groq models step in when Google is busy.
+- In the app, `gemini-3.5-flash-lite` writes the replies, `gemini-decision-2` is the guard and `gemini-embedding-001` compares meanings. `whisper-large-v3-turbo` turns speech into text, with `gemini-transcribe-1` behind it. Groq models step in when Google is busy.
 
 ## Limits
 
