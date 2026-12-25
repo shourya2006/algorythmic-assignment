@@ -148,7 +148,7 @@ const checkReply = async (draft, used, near, message = '') => {
         return askBackup(draft, text, used, secret);
     }
     if (!verdict.problem && facts && facts.isWrong) {
-        return { problem: 'Something in it does not fit the chapter. Check every number, child and figure again, and leave out what the chapter does not say.', isLeak: false, model: verdict.model };
+        return { problem: 'Something in it does not fit the chapter. Go through every step, number, child and figure again and correct what is wrong or missing.', isLeak: false, model: verdict.model };
     }
     return verdict;
 };

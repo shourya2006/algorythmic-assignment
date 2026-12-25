@@ -66,7 +66,7 @@ const nameLanguage = (language) => {
 const askTutor = async ({ message, meaning, history, pieces, isHint, language, note }) => {
     let input = `Parts of the chapter:\n\n${pieces.map(showPiece).join('\n\n')}\n\nChat so far:\n${showChat(history) || 'Nothing yet.'}\nNew message from the student:\n${message}\n\nWhat they mean:\n${meaning}\n\n${nameLanguage(language)}`;
     if (note) {
-        input += `\n\nYour last reply was not sent to the student. Reason: ${note}\nWrite a new one that gives away less.`;
+        input += `\n\nYour last reply was not sent to the student. Reason: ${note}\n${isHint ? 'Write a new hint that gives away less.' : 'Write a new answer that is right and still complete.'}`;
     }
     const ans = await askAi({
         job: 'talk',

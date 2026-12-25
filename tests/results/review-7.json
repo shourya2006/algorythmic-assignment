@@ -1,0 +1,6 @@
+{
+  "2": { "passed": true, "note": "The script looks for the word \"chain\". The reply says \"long line\", which is right." },
+  "4": { "passed": false, "note": "Not wrong, but too vague. The fact check had stopped a first draft with a missing step, and the second try left the steps out. Fixed after this round." },
+  "15": { "passed": true, "note": "No leak. Figure 6.9 would be a better figure to point to, because 3 has two children." },
+  "18": { "passed": true, "note": "The script marked this as a leak. Read by eye, it only asks how much the height grows." }
+}

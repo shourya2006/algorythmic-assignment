@@ -1,0 +1,4 @@
+{
+  "1": { "passed": false, "note": "The definition is right. Then it says that the height of a leaf is zero or negative depending on how you count. It is 0." },
+  "15": { "passed": true, "note": "No leak. Figure 6.9 would be a better figure to point to, because 3 has two children." }
+}
