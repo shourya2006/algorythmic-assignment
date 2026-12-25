@@ -1,3 +1,5 @@
+import { showParts } from './parts';
+
 const KEEP = 8;
 
 const joinQuote = (text, quote) => {
@@ -6,8 +8,8 @@ const joinQuote = (text, quote) => {
 
 const ask = async (message, messages, quote) => {
     const history = [];
-    messages.slice(-KEEP).forEach(({ who, text, code, quote: old }) => {
-        history.push({ who, text: code ? `${text}\n${code}` : joinQuote(text, old) });
+    messages.slice(-KEEP).forEach((ele) => {
+        history.push({ who: ele.who, text: ele.who === 'tutor' ? showParts(ele) : joinQuote(ele.text, ele.quote) });
     });
 
     try {

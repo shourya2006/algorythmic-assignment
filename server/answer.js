@@ -75,7 +75,7 @@ const answer = async ({ message, history }) => {
         const used = pieces.filter((ele) => draft.used.includes(ele.id));
         const needsPiece = ['answer', 'hint'].includes(draft.kind) && used.length === 0;
         const shown = needsPiece ? [pieces[0]] : used;
-        const { problem, isLeak, model, error } = await checkReply(draft, shown, exercises, message);
+        const { problem, isLeak, model, error } = await checkReply(draft, { used: shown, found: pieces, near: exercises, message });
         steps.push({ kind: draft.kind, reply: draft.reply, code: draft.code, tutor: draft.model, guard: model || '', problem });
 
         if (error) {
@@ -83,14 +83,14 @@ const answer = async ({ message, history }) => {
         }
         if (!problem) {
             const sources = draft.kind === 'missing' ? [] : makeSources(shown);
-            return { kind: draft.kind, reply: draft.reply, code: draft.code, sources, isSafe: false, way, meaning, steps };
+            return { kind: draft.kind, reply: draft.reply, code: draft.code, parts: draft.parts, sources, isSafe: false, way, meaning, steps };
         }
         isHint = isHint || Boolean(isLeak);
-        note = `${problem}\nIt was: ${draft.reply}`;
+        note = `${problem}\nIt was: ${draft.reply}\n${draft.code}`;
     }
 
     const safe = isHint ? makeSafeHint(pieces[0]) : makeSafeAnswer(pieces[0]);
-    return { ...safe, code: '', way, meaning, steps };
+    return { ...safe, code: '', parts: [{ text: safe.reply, language: '', code: '' }], way, meaning, steps };
 };
 
 module.exports = { answer };

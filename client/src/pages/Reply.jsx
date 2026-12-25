@@ -1,5 +1,8 @@
+import { Fragment } from 'react';
 import Box from '../doodle/Box';
 import Icon from '../doodle/Icon';
+import Code from './Code';
+import { readParts } from '../parts';
 
 const KINDS = {
     answer: 'From the chapter',
@@ -55,12 +58,20 @@ const showBlock = ({ kind, lines }, key) => {
     return <List key={key}>{lines.map((ele, i) => <li key={i}>{showWords(ele)}</li>)}</List>;
 };
 
-const showText = (text) => text.split(/```\w*\n?/).map((part, i) => {
-    if (part.trim() === '') {
-        return null;
+const showText = (text) => text.split(/(```[\s\S]+?```)/).map((bit, i) => {
+    const fence = bit.match(/^```([^\n`]*)\n([\s\S]+)```$/);
+    if (fence) {
+        return <Code key={i} language={fence[1].trim()} code={fence[2].trimEnd()} />;
     }
-    return i % 2 === 1 ? <pre key={i}>{part.trimEnd()}</pre> : readBlocks(part).map((ele, j) => showBlock(ele, `${i}-${j}`));
+    return readBlocks(bit).map((ele, j) => showBlock(ele, `${i}-${j}`));
 });
+
+const showPart = ({ text, language, code }, i) => (
+    <Fragment key={i}>
+        {showText(text)}
+        {code && <Code language={language} code={code} />}
+    </Fragment>
+);
 
 const namePages = ({ boxes }) => {
     const pages = [...new Set(boxes.map((ele) => ele.page))];
@@ -71,14 +82,13 @@ const namePages = ({ boxes }) => {
 };
 
 const Reply = ({ message, open, onOpen, onGrow }) => {
-    const { kind, text, code, sources = [] } = message;
+    const { kind, sources = [] } = message;
     const figure = sources.find((ele) => ele.image);
 
     const body = (
         <>
             {KINDS[kind] && <span className="kind">{KINDS[kind]}</span>}
-            {showText(text)}
-            {code && <pre>{code}</pre>}
+            {readParts(message).map(showPart)}
             {figure && <img className="figure" src={`/${figure.image}`} alt={`${figure.title} from the book`} onLoad={onGrow} />}
         </>
     );

@@ -6,6 +6,7 @@ const LIMIT = 12000;
 const SURE = 0.25;
 const VERY_SURE = 0.95;
 const WRONG = 0.12;
+const WRONG_CODE = 0.5;
 
 const ABOUT_MESSAGE = {
     wants_solution: {
@@ -67,6 +68,17 @@ const ABOUT_FACTS = {
         criteria: {
             true_description: 'At least one statement contradicts the chapter, for example a wrong number, a wrong child, a wrong result of the code, or a figure that shows something else.',
             false_description: 'Every statement fits the chapter, also when it is shorter or in simpler words, or it is only a question.'
+        }
+    }
+};
+
+const ABOUT_CODE = {
+    is_wrong: {
+        type: 'noul',
+        instructions: 'The reply explains code of the chapter and shows it, often in another programming language than the chapter. Is something in the explanation or in the code false?',
+        criteria: {
+            true_description: 'A statement contradicts the chapter, or the code gives another result than the code of the chapter, for example a wrong number, a wrong child, a missing step or a class with another name.',
+            false_description: 'Every statement fits the chapter and the code does the same as in the chapter. Another programming language, None or null in place of nil, and other ways to write the same step are fine.'
         }
     }
 };
@@ -136,9 +148,9 @@ const guardMessage = async (message, history, exercises) => {
     return { wantsSolution: scores.wants_solution >= 0.5, language: scores.language, scores };
 };
 
-const guardFacts = async (reply, chapter) => {
-    const scores = await askGuard(`The chapter says:\n${chapter}\n\nReply of the tutor:\n${reply}`, ABOUT_FACTS);
-    return scores ? { isWrong: scores.is_wrong >= WRONG, scores } : null;
+const guardFacts = async (reply, chapter, hasCode) => {
+    const scores = await askGuard(`The chapter says:\n${chapter}\n\nReply of the tutor:\n${reply}`, hasCode ? ABOUT_CODE : ABOUT_FACTS);
+    return scores ? { isWrong: scores.is_wrong >= (hasCode ? WRONG_CODE : WRONG), scores } : null;
 };
 
 const guardReply = async (reply, exercises, isHint) => {

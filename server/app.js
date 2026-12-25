@@ -47,13 +47,13 @@ app.post('/api/ask', async (req, res) => {
     }
 
     try {
-        const { error, kind, reply, code, sources, steps } = await answer({ message: addQuote(message.trim(), quote), history: readHistory(history) });
+        const { error, kind, reply, parts, sources, steps } = await answer({ message: addQuote(message.trim(), quote), history: readHistory(history) });
         if (error) {
             console.log('no reply:', error);
             return res.status(503).json({ message: 'The tutor needs a short rest because many people are asking. Try again in a minute.' });
         }
         steps.forEach((ele) => console.log(`${ele.kind} written by ${ele.tutor}, guarded by ${ele.guard || 'nobody'}: ${ele.problem || 'fine'}`));
-        return res.status(200).json({ kind, reply, code, sources });
+        return res.status(200).json({ kind, reply, parts, sources });
     } catch (err) {
         console.log(err);
         return res.status(500).json({ message: 'Something went wrong on our side. Ask again.' });

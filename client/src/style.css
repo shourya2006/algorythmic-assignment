@@ -87,7 +87,7 @@ footer { padding: 20px 0 28px; color: var(--quiet); font-size: 15px; }
 .desk { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); min-height: 0; }
 .chat { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: 0; width: 100%; max-width: 800px; margin: 0 auto; padding: 0 28px; }
 .chat[hidden] { display: none; }
-.talk { display: flex; flex-direction: column; gap: 28px; overflow-y: auto; padding: 24px 14px 36px 4px; mask-image: linear-gradient(to bottom, transparent, #000 20px, #000 calc(100% - 32px), transparent); }
+.talk { display: flex; flex-direction: column; gap: 28px; overflow-y: auto; padding: 24px 14px 36px 4px; }
 .talk, .sheet, .chats ul { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 
 .empty { display: grid; gap: 10px; margin: auto 0; }
@@ -109,6 +109,14 @@ footer { padding: 20px 0 28px; color: var(--quiet); font-size: 15px; }
 .said li::marker { color: var(--green); font-weight: 700; }
 .said code { padding: 2px 6px; border-radius: 6px; background: var(--ground); font: 0.88em var(--code); }
 .said pre { margin: 0; padding: 14px 16px; border-radius: 10px; background: var(--ink); color: #eaf5ef; font: 14.5px/1.6 var(--code); overflow-x: auto; }
+.said pre code { padding: 0; border-radius: 0; background: none; font: inherit; }
+.hljs-keyword, .hljs-literal, .hljs-operator { color: #7fd6a4; }
+.hljs-title, .hljs-section { color: #8ecbf5; }
+.hljs-title.class_, .hljs-type, .hljs-built_in { color: #f5d37c; }
+.hljs-number, .hljs-symbol { color: #f7ab90; }
+.hljs-string, .hljs-regexp { color: #f2b8d3; }
+.hljs-variable.language_, .hljs-attr, .hljs-property, .hljs-meta { color: #cbb8f5; }
+.hljs-comment { color: #9db3aa; font-style: italic; }
 .figure { width: 100%; max-width: 460px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 
 .sources { display: flex; flex-wrap: wrap; gap: 10px; }

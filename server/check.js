@@ -118,39 +118,48 @@ const checkExercise = (reply, message) => {
     return isOther ? 'It talks about another exercise than the student.' : '';
 };
 
+const book = pieces.map((ele) => `${ele.title} ${ele.text}`).join('\n');
+
+const checkClasses = (code, message) => {
+    const known = new Set(`${book}\n${message}`.match(/\w+/g));
+    const made = [...code.matchAll(/^\s*(?:\w+\s+)*(?:class|struct)\s+(\w+)/gm)];
+    const wrong = made.find((ele) => !known.has(ele[1]));
+    return wrong ? `The class name ${wrong[1]} is not in the chapter. Use the full class name that the chapter prints, and add no class of your own.` : '';
+};
+
 const captions = pieces.filter((ele) => ele.kind === 'diagram').map((ele) => ele.caption).join('\n');
 
-const showChapter = (used) => {
+const showChapter = (found) => {
     let ans = '';
-    used.forEach((ele) => {
+    found.forEach((ele) => {
         ans += `${ele.title}: ${ele.caption || ''} ${ele.text}\n${ele.facts || ''}\n`;
     });
     return `${ans}\nAll figures:\n${captions}`;
 };
 
-const checkReply = async (draft, used, near, message = '') => {
-    const { kind, reply, code } = draft;
-    const problem = checkNames(reply) || checkNumbers(reply) || checkHint(draft) || checkExercise(reply, message);
+const checkReply = async (draft, { used, found, near, message }) => {
+    const { kind, reply, code, parts } = draft;
+    const problem = checkNames(reply) || checkNumbers(reply) || checkHint(draft) || checkExercise(reply, message) || checkClasses(code, message);
     if (problem) {
         return { problem, model: 'code' };
     }
     if (kind === 'chat') {
         return { problem: '' };
     }
-    const text = code ? `${reply}\n${code}` : reply;
+    const text = parts.map((ele) => `${ele.text}\n${ele.code}`.trim()).join('\n\n');
     const own = used.filter((ele) => ele.kind === 'exercise' && !near.includes(ele));
     const secret = showExercises([...own, ...near]);
     const [verdict, facts] = await Promise.all([
         guardReply(text, secret, kind === 'hint'),
-        used.length > 0 ? guardFacts(reply, showChapter(used)) : null
+        used.length > 0 ? guardFacts(text, showChapter(found), code !== '') : null
     ]);
     if (!verdict) {
         return askBackup(draft, text, used, secret);
     }
     if (!verdict.problem && facts && facts.isWrong) {
-        return { problem: 'Something in it does not fit the chapter. Go through every step, number, child and figure again and correct what is wrong or missing.', isLeak: false, model: verdict.model };
+        return { problem: `Something in it does not fit the chapter. Go through every step, number, child and ${code ? 'line of code' : 'figure'} again and correct what is wrong or missing.`, isLeak: false, model: verdict.model };
     }
     return verdict;
 };
 
-module.exports = { checkReply, checkNames, checkNumbers, checkHint, checkExercise, showExercises };
+module.exports = { checkReply, checkNames, checkNumbers, checkHint, checkExercise, checkClasses, showExercises };

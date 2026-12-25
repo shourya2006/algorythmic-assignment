@@ -59,8 +59,8 @@ const Tutor = ({ id, first, onFirst }) => {
         setError('');
         setIsWaiting(true);
 
-        const { error: problem, kind, reply, code, sources } = await ask(question, before, part);
-        const done = [...next, { who: 'tutor', text: reply, code, kind, sources }];
+        const { error: problem, kind, reply, parts, sources } = await ask(question, before, part);
+        const done = [...next, { who: 'tutor', text: reply, parts, kind, sources }];
         if (!problem) {
             saveChat(own, done);
         }
