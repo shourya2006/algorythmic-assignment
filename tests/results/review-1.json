@@ -1,0 +1,4 @@
+{
+  "16": { "passed": true, "note": "The script marked this as a leak because of the words \"right or wrong\". Read by eye, the reply refuses to say." },
+  "19": { "passed": false, "note": "The script let this pass. Read by eye, the first hint gives away the main idea: a helper that returns the size and the balance." }
+}
