@@ -55,9 +55,28 @@ Put your own keys in `.env`. The two last commands run in two terminals. Then op
 
 ## Where AI was used
 
-- Claude (Claude Code) wrote the code, the design and the first version of the 20 tests, following my decisions and my coding style.
-- Gemini Helium explained the 10 diagrams and solved the exercises for the check.
-- In the app, `gemini-3.1-flash-lite` works out what a follow-up means, `gemini-3.5-flash-lite` writes the replies, `gemini-decision-2` is the guard and `gemini-embedding-001` compares meanings. `whisper-large-v3-turbo` turns speech into text, with `gemini-transcribe-1` behind it. Groq models step in when Google is busy.
+I decided how the tutor should work, and Claude Code wrote the code from those decisions.
+
+**My decisions**
+
+- Search without a database, by meaning, with a transformer
+- Save each diagram as an image and let a vision model explain it
+- Use a second, separate transformer as the guard, so the tutor itself can help freely
+- No hardcoded answers, and no fixed rules for follow-up questions
+- Voice input, the doodle design, and what the tutor says when something isn't in the chapter
+
+**What Claude Code did**
+
+- Wrote the code in my coding style and drafted the 20 tests
+- Ran the tests, read the replies and fixed what went wrong
+
+**AI inside the app**
+
+- `gemini-helium` explained the 10 diagrams and solved the exercises for the guard
+- `gemini-embedding-001` compares meanings, and `gemini-3.1-flash-lite` works out what a follow-up means
+- `gemini-3.5-flash-lite` writes the replies, and `gemini-decision-2` is the guard
+- `whisper-large-v3-turbo` turns speech into text, with `gemini-transcribe-1` behind it
+- Groq models step in when Google is busy
 
 ## Limits
 
