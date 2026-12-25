@@ -51,7 +51,7 @@ const answer = async ({ message, history, last = [] }) => {
     let note = '';
 
     for (let i = 0; i < TRIES; i++) {
-        const draft = await askTutor({ message, history, pieces, isHint, note });
+        const draft = await askTutor({ message, history, pieces, isHint, language: asked && asked.language, note });
         if (draft.error) {
             return { error: draft.error, steps };
         }
@@ -68,7 +68,7 @@ const answer = async ({ message, history, last = [] }) => {
             const sources = draft.kind === 'missing' ? [] : shown.map(toSource);
             return { kind: draft.kind, reply: draft.reply, code: draft.code, sources, isSafe: false, way, steps };
         }
-        isHint = true;
+        isHint = isHint || model !== 'code';
         note = `${problem}\nIt was: ${draft.reply}`;
     }
 

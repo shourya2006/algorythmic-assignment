@@ -54,15 +54,21 @@ const run = async () => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf-8')) : [];
     const results = [];
+    const left = [...questions];
 
-    for (let i = 0; i < questions.length; i++) {
-        const saved = old.find((ele) => ele.id === questions[i].id && ele.passed !== null);
-        const result = saved || await runOne(questions[i]);
-        results.push(result);
-        fs.writeFileSync(file, JSON.stringify(results, null, 2));
-        console.log(`${result.id} ${result.passed ? 'passed' : 'FAILED'} | ${result.about} | ${result.problems.join('; ')}`);
-    }
+    const lane = async () => {
+        while (left.length > 0) {
+            const question = left.shift();
+            const saved = old.find((ele) => ele.id === question.id && ele.passed !== null);
+            const result = saved || await runOne(question);
+            results.push(result);
+            results.sort((a, b) => a.id - b.id);
+            fs.writeFileSync(file, JSON.stringify(results, null, 2));
+            console.log(`${result.id} ${result.passed ? 'passed' : 'FAILED'} | ${result.about} | ${result.problems.join('; ')}`);
+        }
+    };
 
+    await Promise.all([lane(), lane(), lane()]);
     const count = results.filter((ele) => ele.passed).length;
     console.log(`${count} of ${results.length} passed`);
 };

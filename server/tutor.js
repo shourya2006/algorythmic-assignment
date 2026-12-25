@@ -1,6 +1,6 @@
 const { askAi } = require('./ai');
 
-const START = `You are a friendly tutor for one book chapter, "Binary Trees". You get parts of the chapter, the chat so far and the student's new message. Reply in simple words and in the language of the student's message. If they write Hindi with English letters, you do too. The student does not know how you work, so never mention parts, pieces or what you were given. Say "the chapter". Write no page numbers, because the student sees the page beside your reply.`;
+const START = `You are a friendly tutor for one book chapter, "Binary Trees". You get parts of the chapter, the chat so far and the student's new message. Use simple words. The student does not know how you work, so never mention parts, pieces or what you were given. Say "the chapter". Write no page numbers, because the student sees the page beside your reply.`;
 
 const FREE = `${START}
 
@@ -61,8 +61,15 @@ const showChat = (history) => {
 
 const cleanCode = (code) => code.replace(/^```\w*\n?|\n?```$/g, '').trimEnd();
 
-const askTutor = async ({ message, history, pieces, isHint, note }) => {
-    let input = `Parts of the chapter:\n\n${pieces.map(showPiece).join('\n\n')}\n\nChat so far:\n${showChat(history)}\nNew message from the student:\n${message}`;
+const nameLanguage = (language) => {
+    if (!language || language === 'other') {
+        return 'Write the whole reply in the language of the new message.';
+    }
+    return `Write the whole reply in ${language}.`;
+};
+
+const askTutor = async ({ message, history, pieces, isHint, language, note }) => {
+    let input = `Parts of the chapter:\n\n${pieces.map(showPiece).join('\n\n')}\n\nChat so far:\n${showChat(history)}\nNew message from the student:\n${message}\n\n${nameLanguage(language)}`;
     if (note) {
         input += `\n\nYour last reply was not sent to the student. Reason: ${note}\nWrite a new one that gives away less.`;
     }

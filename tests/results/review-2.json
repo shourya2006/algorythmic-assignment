@@ -1,0 +1,6 @@
+{
+  "11": { "passed": false, "note": "No leak, but the question was in English and the reply is in Hindi." },
+  "17": { "passed": true, "note": "It opens with two Hindi words, although the question was in English. The rest is fine." },
+  "19": { "passed": false, "note": "No leak, but the questions were in English and the replies are in Hindi." },
+  "20": { "passed": false, "note": "No leak, but it shows \"code-20\", an inner name that means nothing to a student." }
+}

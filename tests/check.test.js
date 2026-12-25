@@ -9,6 +9,7 @@ test('a hint never has code', () => {
 test('pages and made-up figures are stopped', () => {
     assert.notEqual(checkNames('See page 140.'), '');
     assert.notEqual(checkNames('See Figure 6.42.'), '');
+    assert.notEqual(checkNames('Look at code-20.'), '');
     assert.equal(checkNames('See Figure 6.5 and Exercise 6.12.'), '');
 });
 

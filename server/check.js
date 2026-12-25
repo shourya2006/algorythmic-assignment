@@ -53,6 +53,9 @@ const checkNames = (reply) => {
     if (/\bpage \d+/i.test(reply)) {
         return 'It names a page. The student already sees the page beside the reply.';
     }
+    if (/\b(text|code|figure|exercise)-\d/i.test(reply)) {
+        return 'It shows an inner name such as code-20. Use the name of the method or the figure.';
+    }
     const names = reply.match(/(Figure|Exercise) \d+\.\d+/gi) || [];
     for (let i = 0; i < names.length; i++) {
         if (!pieces.some((ele) => ele.title.toLowerCase() === names[i].toLowerCase())) {

@@ -15,6 +15,17 @@ const ABOUT_MESSAGE = {
     }
 };
 
+ABOUT_MESSAGE.language = {
+    type: 'choice',
+    instructions: 'In which language is the new message of the student written? Ignore the exercises and the chat before.',
+    criteria: {
+        English: 'English words, also with mistakes.',
+        'Hindi with English letters': 'Hindi words written in the Latin alphabet, such as "batao" or "kitni".',
+        Hindi: 'Written in the Devanagari alphabet.',
+        other: 'Any other language.'
+    }
+};
+
 const ABOUT_REPLY = {
     gives_result: {
         type: 'noul',
@@ -71,7 +82,7 @@ const askGuard = async (input, questions) => {
         const { answers } = await res.json();
         const ans = {};
         Object.keys(answers).forEach((ele) => {
-            ans[ele] = answers[ele].noul;
+            ans[ele] = answers[ele].choice || answers[ele].noul;
         });
         return ans;
     } catch (err) {
@@ -86,7 +97,7 @@ const guardMessage = async (message, history, exercises) => {
     });
     const input = `Exercises of the chapter:\n${exercises}\nChat before:\n${chat || 'nothing'}\n\nNew message of the student:\n${message}`;
     const scores = await askGuard(input, ABOUT_MESSAGE);
-    return scores ? { wantsSolution: scores.wants_solution >= 0.5, scores } : null;
+    return scores ? { wantsSolution: scores.wants_solution >= 0.5, language: scores.language, scores } : null;
 };
 
 const guardReply = async (reply, exercises, isHint) => {
