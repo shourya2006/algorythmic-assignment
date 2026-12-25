@@ -70,7 +70,7 @@ const namePages = ({ boxes }) => {
 };
 
 const Reply = ({ message, open, onOpen, onGrow }) => {
-    const { kind, text, code, sources } = message;
+    const { kind, text, code, sources = [] } = message;
     const figure = sources.find((ele) => ele.image);
 
     return (

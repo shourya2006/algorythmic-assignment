@@ -22,8 +22,9 @@ const App = () => {
         window.location.hash = '#/tutor';
     };
 
-    if (place === 'tutor') {
-        return <Tutor first={first} onFirst={() => setFirst('')} />;
+    const [name, id] = place.split('/');
+    if (name === 'tutor') {
+        return <Tutor key={place} id={id} first={first} onFirst={() => setFirst('')} />;
     }
     return <Landing onAsk={ask} />;
 };

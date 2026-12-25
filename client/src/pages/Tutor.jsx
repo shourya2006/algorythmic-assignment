@@ -6,11 +6,23 @@ import Reply from './Reply';
 import Book from './Book';
 import Mic from './Mic';
 import Quote from './Quote';
+import Chats from './Chats';
 import ask from '../ask';
+import { findChat, saveChat, makeId } from '../chats';
 
 const LONGEST = 1000;
 
-const Tutor = ({ first, onFirst }) => {
+const findLast = (messages) => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+        const { sources } = messages[i];
+        if (sources && sources.length > 0) {
+            return sources[0];
+        }
+    }
+    return null;
+};
+
+const Tutor = ({ id, first, onFirst }) => {
     const [messages, setMessages] = useState([]);
     const [text, setText] = useState('');
     const [error, setError] = useState('');
@@ -20,9 +32,16 @@ const Tutor = ({ first, onFirst }) => {
     const [turnOver, setTurnOver] = useState(0);
     const [open, setOpen] = useState(null);
     const [isShown, setIsShown] = useState(false);
+    const [isListed, setIsListed] = useState(false);
     const end = useRef(null);
     const box = useRef(null);
     const turn = useRef(0);
+    const chat = useRef('');
+
+    const setPlace = (next) => {
+        chat.current = next;
+        window.history.replaceState(null, '', next ? `#/tutor/${next}` : '#/tutor');
+    };
 
     const send = async (message, before, part = null) => {
         const question = message.trim() || (part ? 'Explain this to me.' : '');
@@ -31,6 +50,7 @@ const Tutor = ({ first, onFirst }) => {
         }
         turn.current += 1;
         const now = turn.current;
+        const own = chat.current || makeId();
         const next = [...before, { who: 'student', text: question, quote: part }];
         setMessages(next);
         setText('');
@@ -39,6 +59,10 @@ const Tutor = ({ first, onFirst }) => {
         setIsWaiting(true);
 
         const { error: problem, kind, reply, code, sources } = await ask(question, before, part);
+        const done = [...next, { who: 'tutor', text: reply, code, kind, sources }];
+        if (!problem) {
+            saveChat(own, done);
+        }
         if (now !== turn.current) {
             return;
         }
@@ -49,18 +73,13 @@ const Tutor = ({ first, onFirst }) => {
             setQuote(part);
             return setError(problem);
         }
-        setMessages([...next, { who: 'tutor', text: reply, code, kind, sources }]);
+        setPlace(own);
+        setMessages(done);
         if (sources.length > 0) {
             setOpen(sources[0]);
         }
     };
 
-    useEffect(() => {
-        if (first) {
-            onFirst();
-            send(first, []);
-        }
-    }, []);
 
     const showEnd = () => {
         if (end.current) {
@@ -70,16 +89,35 @@ const Tutor = ({ first, onFirst }) => {
 
     useEffect(showEnd, [messages, isWaiting]);
 
-    const startAgain = () => {
+    const openChat = (next) => {
+        const found = next ? findChat(next) : null;
         turn.current += 1;
-        setMessages([]);
+        setPlace(found ? next : '');
+        setMessages(found ? found.messages : []);
         setIsWaiting(false);
         setError('');
         setText('');
         setQuote(null);
-        setOpen(null);
+        setOpen(found ? findLast(found.messages) : null);
         setIsSpeaking(false);
-        setTurnOver(turnOver + 1);
+        setIsListed(false);
+        setTurnOver((old) => old + 1);
+    };
+
+    useEffect(() => {
+        if (first) {
+            onFirst();
+            send(first, []);
+        } else if (id) {
+            openChat(id);
+        }
+    }, []);
+
+    const forget = (gone) => {
+        if (gone === chat.current) {
+            openChat('');
+            setIsListed(true);
+        }
     };
 
     const addSpeech = (heard) => {
@@ -117,14 +155,16 @@ const Tutor = ({ first, onFirst }) => {
             <header className="top">
                 <a className="name" href="#/">Chapter tutor</a>
                 <nav>
-                    <button className="plain open-book" onClick={() => setIsShown(true)}>Open the book</button>
-                    <button className="plain" onClick={startAgain}>New chat</button>
+                    <button className="plain open-book" onClick={() => setIsShown(true)}>Book</button>
+                    <button className="plain" aria-expanded={isListed} onClick={() => setIsListed(!isListed)}>Chats</button>
+                    <button className="plain" onClick={() => openChat('')}>New chat</button>
                 </nav>
             </header>
             <Line />
 
             <main className="desk">
-                <section className="chat" aria-label="Chat with the tutor">
+                {isListed && <Chats now={chat.current} onOpen={openChat} onRemove={forget} onClose={() => setIsListed(false)} />}
+                <section className="chat" aria-label="Chat with the tutor" hidden={isListed}>
                     <div className="talk" role="log">
                         {messages.length === 0 && !isWaiting && (
                             <div className="empty">
