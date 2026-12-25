@@ -10,12 +10,15 @@
     "build": "vite build client",
     "test": "node --test tests/*.test.js",
     "questions": "node --env-file-if-exists=.env tests/run.js",
-    "search-check": "node --env-file-if-exists=.env tests/search-check.js"
+    "search-check": "node --env-file-if-exists=.env tests/search-check.js",
+    "solve": "node --env-file-if-exists=.env scripts/solve.js"
   },
   "dependencies": {
+    "@fontsource/patrick-hand": "^5.3.1",
     "express": "^5.3.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "roughjs": "^4.6.6"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",
