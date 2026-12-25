@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const pieces = require('../chapter/pieces.json');
 const { askAi } = require('./ai');
-const { guardReply } = require('./guard');
+const { guardReply, guardFacts } = require('./guard');
 
 const solutionsFile = path.join(__dirname, '..', 'chapter', 'solutions.json');
 const MOST_WORDS = 65;
@@ -105,15 +105,32 @@ const askBackup = async ({ kind, code }, text, used, exercises) => {
     }
     const { leaks, wrong, reason } = ans.data;
     if (leaks) {
-        return { problem: `It gives too much away. ${reason}`, model: ans.model };
+        return { problem: `It gives too much away. ${reason}`, isLeak: true, model: ans.model };
     }
     const isWrong = wrong && kind !== 'missing' && !code;
     return { problem: isWrong ? `Something in it is wrong. ${reason}` : '', model: ans.model };
 };
 
-const checkReply = async (draft, used, near) => {
+const checkExercise = (reply, message) => {
+    const asked = message.match(/\b6\.\d+/g) || [];
+    const named = reply.match(/Exercise (6\.\d+)/gi) || [];
+    const isOther = asked.length > 0 && named.some((ele) => !asked.includes(ele.split(' ')[1]));
+    return isOther ? 'It talks about another exercise than the student.' : '';
+};
+
+const captions = pieces.filter((ele) => ele.kind === 'diagram').map((ele) => ele.caption).join('\n');
+
+const showChapter = (used) => {
+    let ans = '';
+    used.forEach((ele) => {
+        ans += `${ele.title}: ${ele.caption || ''} ${ele.text}\n${ele.facts || ''}\n`;
+    });
+    return `${ans}\nAll figures:\n${captions}`;
+};
+
+const checkReply = async (draft, used, near, message = '') => {
     const { kind, reply, code } = draft;
-    const problem = checkNames(reply) || checkNumbers(reply) || checkHint(draft);
+    const problem = checkNames(reply) || checkNumbers(reply) || checkHint(draft) || checkExercise(reply, message);
     if (problem) {
         return { problem, model: 'code' };
     }
@@ -123,8 +140,17 @@ const checkReply = async (draft, used, near) => {
     const text = code ? `${reply}\n${code}` : reply;
     const own = used.filter((ele) => ele.kind === 'exercise' && !near.includes(ele));
     const secret = showExercises([...own, ...near]);
-    const verdict = await guardReply(text, secret, kind === 'hint');
-    return verdict || askBackup(draft, text, used, secret);
+    const [verdict, facts] = await Promise.all([
+        guardReply(text, secret, kind === 'hint'),
+        used.length > 0 ? guardFacts(reply, showChapter(used)) : null
+    ]);
+    if (!verdict) {
+        return askBackup(draft, text, used, secret);
+    }
+    if (!verdict.problem && facts && facts.isWrong) {
+        return { problem: 'Something in it does not fit the chapter. Check every number, child and figure again, and leave out what the chapter does not say.', isLeak: false, model: verdict.model };
+    }
+    return verdict;
 };
 
-module.exports = { checkReply, checkNames, checkNumbers, checkHint, showExercises };
+module.exports = { checkReply, checkNames, checkNumbers, checkHint, checkExercise, showExercises };

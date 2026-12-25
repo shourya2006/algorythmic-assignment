@@ -68,7 +68,7 @@ const run = async () => {
         }
     };
 
-    await Promise.all([lane(), lane(), lane()]);
+    await Promise.all([lane(), lane()]);
     const count = results.filter((ele) => ele.passed).length;
     console.log(`${count} of ${results.length} passed`);
 };

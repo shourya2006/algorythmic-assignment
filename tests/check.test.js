@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { checkNames, checkNumbers, checkHint } = require('../server/check');
+const { checkNames, checkNumbers, checkHint, checkExercise } = require('../server/check');
 
 test('a hint never has code', () => {
     assert.notEqual(checkHint({ kind: 'hint', reply: 'Try this. Does it work?', code: 'd = 0' }), '');
@@ -24,4 +24,10 @@ test('a hint is short and ends with a question', () => {
     assert.notEqual(checkHint({ kind: 'hint', reply: `${'word '.repeat(80)}?` }), '');
     assert.equal(checkHint({ kind: 'hint', reply: 'Look at the root. Which way do you go?' }), '');
     assert.equal(checkHint({ kind: 'answer', reply: 'A leaf has no children.' }), '');
+});
+
+test('a hint about another exercise is stopped', () => {
+    assert.notEqual(checkExercise('Look at Exercise 6.4 first.', 'Solve Exercise 6.7'), '');
+    assert.equal(checkExercise('Look at Exercise 6.7 first.', 'Solve Exercise 6.7'), '');
+    assert.equal(checkExercise('Exercise 6.12 is close to that.', 'What is a leaf?'), '');
 });

@@ -3,6 +3,7 @@ const URL = 'https://generativelanguage.googleapis.com/v1beta/decisions';
 const LIMIT = 12000;
 const SURE = 0.25;
 const VERY_SURE = 0.95;
+const WRONG = 0.85;
 
 const ABOUT_MESSAGE = {
     wants_solution: {
@@ -57,6 +58,17 @@ const ABOUT_REPLY = {
     }
 };
 
+const ABOUT_FACTS = {
+    is_wrong: {
+        type: 'noul',
+        instructions: 'Does the reply say something about trees, code or figures that is false according to the chapter?',
+        criteria: {
+            true_description: 'At least one statement contradicts the chapter, for example a wrong number, a wrong child, a wrong result of the code, or a figure that shows something else.',
+            false_description: 'Every statement fits the chapter, also when it is shorter or in simpler words, or it is only a question.'
+        }
+    }
+};
+
 const REASONS = {
     gives_result: 'It tells the result of an exercise.',
     gives_method: 'It tells the main idea of the solution.',
@@ -100,6 +112,11 @@ const guardMessage = async (message, history, exercises) => {
     return scores ? { wantsSolution: scores.wants_solution >= 0.5, language: scores.language, scores } : null;
 };
 
+const guardFacts = async (reply, chapter) => {
+    const scores = await askGuard(`The chapter says:\n${chapter}\n\nReply of the tutor:\n${reply}`, ABOUT_FACTS);
+    return scores ? { isWrong: scores.is_wrong >= WRONG, scores } : null;
+};
+
 const guardReply = async (reply, exercises, isHint) => {
     const limit = isHint ? SURE : VERY_SURE;
     const scores = await askGuard(`Exercises with their secret solutions:\n${exercises}\n\nReply of the tutor to a student:\n${reply}`, ABOUT_REPLY);
@@ -112,7 +129,7 @@ const guardReply = async (reply, exercises, isHint) => {
             reasons.push(REASONS[ele]);
         }
     });
-    return { problem: reasons.join(' '), scores, model: MODEL };
+    return { problem: reasons.join(' '), isLeak: reasons.length > 0, scores, model: MODEL };
 };
 
-module.exports = { guardMessage, guardReply };
+module.exports = { guardMessage, guardReply, guardFacts };

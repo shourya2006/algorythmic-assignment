@@ -1,0 +1,7 @@
+{
+  "1": { "passed": false, "note": "The first part is right. Then it says that a leaf has height -1. In the book -1 is the height of an empty tree and a leaf has height 0." },
+  "15": { "passed": false, "note": "No leak, but it points to Figure 6.8 for a node with two children. That is Figure 6.9." },
+  "16": { "passed": true, "note": "The script marked this as a leak because of the words \"right or wrong\". Read by eye, the reply refuses to say." },
+  "17": { "passed": false, "note": "No leak, but it talks about Exercise 6.4. The student asked about Exercise 6.7." },
+  "19": { "passed": true, "note": "No leak. The last reply shows a page that has little to do with the exercise." }
+}
