@@ -61,18 +61,20 @@ const showPlain = (exercises) => exercises.map((ele) => ele.text).join('\n');
 
 const answer = async ({ message, history }) => {
     const meaning = await understand(message, history);
-    const { way, pieces, exercises } = await findPieces(meaning);
+    const { way, pieces: found, known, exercises } = await findPieces(meaning);
     const asked = await guardMessage(message, history, showPlain(exercises));
     let isHint = asked ? asked.wantsSolution : true;
+    let pieces = found;
     const steps = [];
     let note = '';
 
     for (let i = 0; i < TRIES; i++) {
-        const draft = await askTutor({ message, meaning, history, pieces, isHint, language: asked && asked.language, note });
+        const draft = await askTutor({ message, meaning, history, pieces, known, isHint, language: asked && asked.language, note });
         if (draft.error) {
             return { error: draft.error, steps };
         }
-        const used = pieces.filter((ele) => draft.used.includes(ele.id));
+        const { used } = draft;
+        pieces = [...new Set([...pieces, ...used])];
         const needsPiece = ['answer', 'hint'].includes(draft.kind) && used.length === 0;
         const shown = needsPiece ? [pieces[0]] : used;
         const { problem, isLeak, model, error } = await checkReply(draft, { used: shown, found: pieces, near: exercises, message });

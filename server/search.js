@@ -2,6 +2,7 @@ const pieces = require('../chapter/pieces.json');
 const vectors = require('../chapter/vectors.json');
 const { toVectors, compare } = require('./meaning');
 const { makeIndex, scoreWords } = require('./words');
+const { widen, isKnownAs } = require('./widen');
 
 const MOST = 8;
 const LETTERS = 9000;
@@ -39,7 +40,7 @@ const isNamed = (question, { kind, title }) => {
 };
 
 const findPieces = async (question) => {
-    const { way, scores } = await scoreAll(question);
+    const [{ way, scores }, { isKind, wide }] = await Promise.all([scoreAll(question), widen(question)]);
     const order = pieces.map((piece, i) => ({ piece, score: scores[i] }));
     order.forEach((ele) => {
         ele.isNamed = isNamed(question, ele.piece);
@@ -58,7 +59,8 @@ const findPieces = async (question) => {
     }
 
     const exercises = order.filter((ele) => ele.piece.kind === 'exercise').slice(0, MOST_EXERCISES).map((ele) => ele.piece);
-    return { way, pieces: addFigures(chosen), exercises };
+    const known = isKind ? pieces.filter((ele) => isKnownAs(ele, wide)) : [];
+    return { way, pieces: [...new Set([...addFigures(chosen), ...known])], known, exercises };
 };
 
 module.exports = { findPieces };

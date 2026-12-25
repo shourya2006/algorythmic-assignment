@@ -3,6 +3,7 @@ const path = require('path');
 const pieces = require('../chapter/pieces.json');
 const { askAi } = require('./ai');
 const { guardReply, guardFacts } = require('./guard');
+const { contents } = require('./contents');
 
 const solutionsFile = path.join(__dirname, '..', 'chapter', 'solutions.json');
 const MOST_WORDS = 65;
@@ -127,14 +128,12 @@ const checkClasses = (code, message) => {
     return wrong ? `The class name ${wrong[1]} is not in the chapter. Use the full class name that the chapter prints, and add no class of your own.` : '';
 };
 
-const captions = pieces.filter((ele) => ele.kind === 'diagram').map((ele) => ele.caption).join('\n');
-
 const showChapter = (found) => {
     let ans = '';
     found.forEach((ele) => {
         ans += `${ele.title}: ${ele.caption || ''} ${ele.text}\n${ele.facts || ''}\n`;
     });
-    return `${ans}\nAll figures:\n${captions}`;
+    return `${ans}\nTable of contents of the whole chapter:\n${contents}`;
 };
 
 const checkReply = async (draft, { used, found, near, message }) => {

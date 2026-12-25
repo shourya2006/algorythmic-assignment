@@ -4,6 +4,7 @@ const { createCanvas } = require('@napi-rs/canvas');
 const { readParts, makeRows, findStyle, makeLines } = require('./lines');
 const { makeBlocks, makePieces } = require('./pieces');
 const { addFigure } = require('./figures');
+const { addNames } = require('./names');
 const { toVectors, joinPiece } = require('../server/meaning');
 
 const SCALE = 2.2;
@@ -56,12 +57,14 @@ const prepare = async () => {
 
     const blocks = makeBlocks(pages, style);
     const figures = blocks.filter((ele) => ele.kind === 'diagram');
-    const options = { OPS: pdfjs.OPS, folder, old: readOld() };
+    const old = readOld();
+    const options = { OPS: pdfjs.OPS, folder, old };
     for (let i = 0; i < figures.length; i++) {
         console.log(await addFigure(figures[i], options));
     }
 
     const pieces = makePieces(blocks);
+    console.log(await addNames(pieces, old));
     fs.writeFileSync(piecesFile, JSON.stringify(pieces, null, 2));
 
     const vectors = await toVectors(pieces.map(joinPiece), 'RETRIEVAL_DOCUMENT');

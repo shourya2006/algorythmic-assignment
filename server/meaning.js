@@ -3,8 +3,8 @@ const URL = `https://generativelanguage.googleapis.com/v1beta/${MODEL}:batchEmbe
 const SIZE = 768;
 const LIMIT = 15000;
 
-const joinPiece = ({ title, section, caption = '', lead = '', text }) => {
-    return [title, section, caption, lead, text].filter((ele) => ele !== '').join('\n');
+const joinPiece = ({ title, section, names = [], caption = '', lead = '', text }) => {
+    return [title, section, names.join(', '), caption, lead, text].filter((ele) => ele !== '').join('\n');
 };
 
 const makeEven = (values) => {

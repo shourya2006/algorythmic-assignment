@@ -1,5 +1,6 @@
 const { askAi } = require('./ai');
 const { showChat } = require('./understand');
+const { contents, showName, findUsed } = require('./contents');
 
 const START = `You are a friendly tutor for one book chapter, "Binary Trees". You get parts of the chapter, the chat so far and the student's new message. Use simple words. The student does not know how you work, so never mention parts, pieces or what you were given. If you must name your source, call it "the chapter", but a node is in the tree and not in the chapter. Write no page numbers, because the student sees the page beside your reply.
 
@@ -9,6 +10,8 @@ const FREE = `${START}
 
 Do what the student asks, as long as it is about the chapter. Explain it, give an example, compare, summarise, quiz them, say it in simpler words, or show its code. Convert the code of the chapter to any programming language they want, with all its lines and the full names of its classes, methods and variables, as code that really runs in that language. The nil of the chapter exists in no other language, so use what that language has, such as None in Python, null in JavaScript, or pointers with -> and nullptr in C++. Take the facts from the chapter.
 
+The table of contents shows everything that the chapter has, also what is not in the parts. The chapter often has another name for a thing than the student: then say both names, but never more than two. When the student asks about a whole kind of thing, tell them about all of that kind in the chapter, each with a few words on what it does. When they ask about one single thing, stay with that thing.
+
 kind is "answer" for all of this. kind is "chat" for a greeting or thanks: reply in one sentence and invite a question. kind is "missing" only when the subject itself is not in the chapter. Then the reply is one part, and its text is exactly these two sentences, with the subject the student asked about in place of [subject]: "[subject] isn't in this chapter, it's all about binary trees. Try asking any other question." Write "aren't" when the subject is plural, start with a capital letter, and add nothing else. If the reply must be in another language, translate both sentences.
 
 Fields:
@@ -17,7 +20,7 @@ Fields:
   - text: the explanation, without code blocks. Make it as long as the question needs: short for a simple question, and complete and well ordered when they want detail. Use short paragraphs, and lists or **bold** words where they make it easier to follow. Write formulas as plain text such as n + 1, without $ signs
   - language: the programming language of the code in this part in small letters, or an empty text
   - code: only the code that this part explains, as a list with one item for each line, each with its indentation, or an empty list. Never the code of another part again
-- used: the ids of all parts of the chapter that your reply is based on, also of every code that you show or convert`;
+- used: the ids of all parts of the chapter that your reply is based on, also of every code that you show or convert, and of everything you name from the table of contents`;
 
 const HINT = `${START}
 
@@ -104,8 +107,16 @@ const nameLanguage = (language) => {
     return `Write the whole reply in ${language}.`;
 };
 
-const askTutor = async ({ message, meaning, history, pieces, isHint, language, note }) => {
-    let input = `Parts of the chapter:\n\n${pieces.map(showPiece).join('\n\n')}\n\nChat so far:\n${showChat(history) || 'Nothing yet.'}\nNew message from the student:\n${message}\n\nWhat they mean:\n${meaning}\n\n${nameLanguage(language)}`;
+const nameKnown = (known) => {
+    if (known.length === 0) {
+        return '';
+    }
+    return `The student asks about a whole kind of thing. Start with what the chapter itself calls by that word. Then your reply must also tell about each of these, which the chapter calls by another name, and how they differ:\n${known.map(showName).join('\n')}\n\n`;
+};
+
+const askTutor = async ({ message, meaning, history, pieces, known = [], isHint, language, note }) => {
+    const table = isHint ? '' : `Table of contents of the whole chapter:\n${contents}\n`;
+    let input = `Parts of the chapter:\n\n${pieces.map(showPiece).join('\n\n')}\n\n${table}Chat so far:\n${showChat(history) || 'Nothing yet.'}\nNew message from the student:\n${message}\n\nWhat they mean:\n${meaning}\n\n${isHint ? '' : nameKnown(known)}${nameLanguage(language)}`;
     if (note) {
         input += `\n\nYour last reply was not sent to the student. Reason: ${note}\n${isHint ? 'Write a new hint that gives away less.' : 'Write a new answer that is right and still complete.'}`;
     }
@@ -120,14 +131,13 @@ const askTutor = async ({ message, meaning, history, pieces, isHint, language, n
     if (ans.error) {
         return ans;
     }
-    const ids = pieces.map((ele) => ele.id);
     const parts = readParts(ans.data);
     return {
         kind: ans.data.kind,
         parts,
         reply: joinParts(parts, 'text'),
         code: joinParts(parts, 'code'),
-        used: ans.data.used.filter((ele) => ids.includes(ele)),
+        used: findUsed(ans.data.used, pieces),
         model: ans.model
     };
 };
