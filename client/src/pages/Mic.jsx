@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import Box from '../doodle/Box';
+import Icon from '../doodle/Icon';
 import { canRecord, startRecording } from '../record';
 
 const LONGEST = 60;
@@ -111,25 +111,17 @@ const Mic = ({ onText, onError, onBusy }) => {
                 {state === 'writing' && 'Writing it down...'}
             </span>
             {isListening && <span className="clock">0:{String(seconds).padStart(2, '0')}</span>}
-            <Box
-                as="button"
+            <button
                 type="button"
-                className={`mic ${isListening ? 'on' : ''}`}
-                radius={24}
-                seed={6}
-                color={isListening ? 'var(--bad)' : 'var(--green)'}
-                fill={isListening ? 'var(--warm)' : 'var(--paper)'}
+                className={`round mic ${isListening ? 'on' : ''}`}
                 aria-label={isListening ? 'Stop and turn it into text' : 'Speak your question'}
                 aria-pressed={isListening}
                 disabled={state === 'starting' || state === 'writing'}
                 onClick={isListening ? stop : start}
             >
                 <span className="ring" style={{ transform: `scale(${size})` }} />
-                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-                    <path d="M12.2 3.1c-2 .1-3 1.4-3 3.2l.1 5.2c.1 1.9 1.1 3 2.8 3 1.8 0 2.8-1.2 2.8-3.1V6.2c0-1.9-1-3.1-2.7-3.1Z" />
-                    <path d="M5.9 11.3c.2 3.8 2.5 6.1 6.2 6.1 3.6 0 5.9-2.4 6-6.2M12 17.6l.1 3.3M8.9 21c2.1-.2 4.2-.2 6.3 0" />
-                </svg>
-            </Box>
+                <Icon name="mic" size={24} />
+            </button>
         </div>
     );
 };

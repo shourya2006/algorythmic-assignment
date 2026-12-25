@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Box from '../doodle/Box';
+import Icon from '../doodle/Icon';
 import Line from '../doodle/Line';
-import STARTERS from '../starters';
+import Starters from './Starters';
 import Reply from './Reply';
 import Book from './Book';
 import Mic from './Mic';
@@ -153,11 +154,11 @@ const Tutor = ({ id, first, onFirst }) => {
     return (
         <div className="tutor">
             <header className="top">
-                <a className="name" href="#/">Chapter tutor</a>
+                <a className="name" href="#/"><Icon name="logo" size={28} />Chapter tutor</a>
                 <nav>
-                    <button className="plain open-book" onClick={() => setIsShown(true)}>Book</button>
-                    <button className="plain" aria-expanded={isListed} onClick={() => setIsListed(!isListed)}>Chats</button>
-                    <button className="plain" onClick={() => openChat('')}>New chat</button>
+                    <button type="button" className="link open-book" onClick={() => setIsShown(true)}><Icon name="book" size={20} />Book</button>
+                    <button type="button" className={`link ${isListed ? 'now' : ''}`} aria-expanded={isListed} onClick={() => setIsListed(!isListed)}><Icon name="chats" size={20} />Chats</button>
+                    <button type="button" className="link" onClick={() => openChat('')}><Icon name="plus" size={20} /><span>New<span className="wide"> chat</span></span></button>
                 </nav>
             </header>
             <Line />
@@ -168,21 +169,20 @@ const Tutor = ({ id, first, onFirst }) => {
                     <div className="talk" role="log">
                         {messages.length === 0 && !isWaiting && (
                             <div className="empty">
-                                <p>Ask about anything in the chapter: a word, a diagram, a piece of code or an exercise you are stuck on.</p>
-                                {STARTERS.map(({ text: starter }) => (
-                                    <button key={starter} className="plain" onClick={() => send(starter, [])}>{starter}</button>
-                                ))}
+                                <h1>What are you stuck on?</h1>
+                                <p>Ask about any word, diagram, code or exercise in the chapter. You can also select text in the book and quote it.</p>
+                                <Starters onAsk={(starter) => send(starter, [])} />
                             </div>
                         )}
                         {messages.map((ele, i) => (
                             ele.who === 'student'
-                                ? <Box key={i} className="mine" seed={i + 2} color="var(--soft)" fill="var(--soft)">
+                                ? <Box key={i} className="mine" seed={i + 2} color="var(--mint)" fill="var(--mint)">
                                     {ele.quote && <Quote quote={ele.quote} />}
                                     {ele.text}
                                 </Box>
                                 : <Reply key={i} message={ele} open={open} onOpen={show} onGrow={i === messages.length - 1 ? showEnd : undefined} />
                         ))}
-                        {isWaiting && <p className="waiting">Looking through the chapter<span>.</span><span>.</span><span>.</span></p>}
+                        {isWaiting && <div className="reply waiting"><span className="face"><Icon name="logo" size={24} /></span><p>Looking through the chapter<span>.</span><span>.</span><span>.</span></p></div>}
                         <div ref={end} />
                     </div>
 
@@ -195,13 +195,13 @@ const Tutor = ({ id, first, onFirst }) => {
                                 value={text}
                                 rows={2}
                                 maxLength={LONGEST}
-                                placeholder={quote ? 'What do you want to know about it?' : 'What are you stuck on?'}
+                                placeholder={quote ? 'What do you want to know about it?' : 'Ask about the chapter'}
                                 aria-label="Your question"
                                 onChange={(event) => setText(event.target.value)}
                                 onKeyDown={watchKeys}
                             />
                             <Mic key={turnOver} onText={addSpeech} onError={setError} onBusy={setIsSpeaking} />
-                            <Box as="button" type="submit" className="button" fill="var(--mint)" color="var(--green)" seed={3} disabled={isWaiting || isSpeaking}>Send</Box>
+                            <Box as="button" type="submit" className="button" radius={12} fill="var(--green)" color="var(--green)" seed={3} disabled={isWaiting || isSpeaking}>Send<Icon name="send" size={20} /></Box>
                         </Box>
                     </form>
                 </section>

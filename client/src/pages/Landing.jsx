@@ -1,31 +1,29 @@
 import Box from '../doodle/Box';
+import Icon from '../doodle/Icon';
 import Tree from '../doodle/Tree';
-import STARTERS from '../starters';
+import Starters from './Starters';
 
 const Landing = ({ onAsk }) => (
     <div className="landing">
         <header className="top">
-            <span className="name">Chapter tutor</span>
+            <span className="name"><Icon name="logo" size={30} />Chapter tutor</span>
         </header>
 
         <main>
             <section className="hero">
                 <div>
-                    <h1>It walks you there. The last step is yours.</h1>
+                    <h1><span>It walks you there.</span> <span>The last step is yours.</span></h1>
                     <p>A tutor for one book chapter, Binary Trees. Ask about its text, code or diagrams and see the page it used. Ask for a solution and you get a hint.</p>
-                    <Box as="button" className="button main" fill="var(--mint)" color="var(--green)" seed={4} onClick={() => onAsk('')}>Start learning</Box>
+                    <Box as="button" className="button main" fill="var(--green)" color="var(--green)" seed={4} onClick={() => onAsk('')}>
+                        Start learning<Icon name="right" />
+                    </Box>
                 </div>
                 <Tree />
             </section>
 
-            <section className="starters">
+            <section className="try">
                 <h2>Try asking</h2>
-                {STARTERS.map(({ text, about }, i) => (
-                    <Box as="button" key={text} className="starter" seed={i + 7} onClick={() => onAsk(text)}>
-                        <span>{text}</span>
-                        <small>{about}</small>
-                    </Box>
-                ))}
+                <Starters onAsk={onAsk} />
             </section>
         </main>
 

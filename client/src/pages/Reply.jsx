@@ -1,4 +1,5 @@
 import Box from '../doodle/Box';
+import Icon from '../doodle/Icon';
 
 const KINDS = {
     answer: 'From the chapter',
@@ -73,21 +74,32 @@ const Reply = ({ message, open, onOpen, onGrow }) => {
     const { kind, text, code, sources = [] } = message;
     const figure = sources.find((ele) => ele.image);
 
-    return (
-        <div className="reply">
-            {KINDS[kind] && <span className={`kind ${kind}`}>{KINDS[kind]}</span>}
+    const body = (
+        <>
+            {KINDS[kind] && <span className="kind">{KINDS[kind]}</span>}
             {showText(text)}
             {code && <pre>{code}</pre>}
             {figure && <img className="figure" src={`/${figure.image}`} alt={`${figure.title} from the book`} onLoad={onGrow} />}
-            <div className="sources">
-                {sources.map((ele, i) => {
-                    const isOpen = open && open.id === ele.id;
-                    return (
-                        <Box as="button" key={ele.id} className="source" seed={i + 11} color="var(--green)" fill={isOpen ? 'var(--mint)' : 'var(--paper)'} aria-pressed={Boolean(isOpen)} onClick={() => onOpen(ele)}>
-                            {namePages(ele)}<small>{ele.title}</small>
-                        </Box>
-                    );
-                })}
+        </>
+    );
+
+    return (
+        <div className={`reply ${kind}`}>
+            <span className="face"><Icon name="logo" size={24} /></span>
+            <div className="said">
+                {kind === 'hint' ? <Box className="note" color="var(--sun-line)" fill="var(--sun)" seed={4}>{body}</Box> : body}
+                {sources.length > 0 && (
+                    <div className="sources">
+                        {sources.map((ele, i) => {
+                            const isOpen = Boolean(open) && open.id === ele.id;
+                            return (
+                                <Box as="button" type="button" key={ele.id} className="source" radius={12} seed={i + 11} color={isOpen ? 'var(--green)' : 'var(--line)'} fill={isOpen ? 'var(--mint)' : 'var(--paper)'} aria-pressed={isOpen} onClick={() => onOpen(ele)}>
+                                    <Icon name="book" size={18} /><span>{namePages(ele)}</span><small>{ele.title}</small>
+                                </Box>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
         </div>
     );

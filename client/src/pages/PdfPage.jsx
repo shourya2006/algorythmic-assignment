@@ -113,7 +113,7 @@ const PdfPage = ({ page, first, onQuote, children }) => {
                     type="button"
                     className="quote-button"
                     color="var(--green)"
-                    fill="var(--mint)"
+                    fill="var(--green)"
                     seed={8}
                     style={{ left: picked.left, top: picked.top }}
                     onPointerDown={(event) => event.preventDefault()}
