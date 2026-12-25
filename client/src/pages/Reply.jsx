@@ -94,7 +94,7 @@ const Reply = ({ message, open, onOpen, onGrow }) => {
     );
 
     return (
-        <div className={`reply ${kind}`}>
+        <div className={`reply is-${kind}`}>
             <span className="face"><Icon name="logo" size={24} /></span>
             <div className="said">
                 {kind === 'hint' ? <Box className="note" color="var(--sun-line)" fill="var(--sun)" seed={4}>{body}</Box> : body}
