@@ -30,10 +30,21 @@ const addFigures = (chosen) => {
     return ans;
 };
 
+const isNamed = (question, { kind, title }) => {
+    if (kind === 'text') {
+        return false;
+    }
+    const start = question.toLowerCase().indexOf(title.toLowerCase());
+    return start >= 0 && !/\d/.test(question[start + title.length] || '');
+};
+
 const findPieces = async (question) => {
     const { way, scores } = await scoreAll(question);
     const order = pieces.map((piece, i) => ({ piece, score: scores[i] }));
-    order.sort((a, b) => b.score - a.score);
+    order.forEach((ele) => {
+        ele.isNamed = isNamed(question, ele.piece);
+    });
+    order.sort((a, b) => Number(b.isNamed) - Number(a.isNamed) || b.score - a.score);
 
     const chosen = [];
     let letters = 0;

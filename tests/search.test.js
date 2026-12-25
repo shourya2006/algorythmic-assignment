@@ -28,3 +28,11 @@ test('an exercise brings its figure with it', async () => {
     assert.equal(found[0].title, 'Exercise 6.13');
     assert.ok(found.some((ele) => ele.title === 'Figure 6.5'));
 });
+
+test('what is named exactly comes first', async () => {
+    const { pieces: found, exercises } = await findPieces('Just give me the answer to exercise 6.13');
+    assert.equal(found[0].title, 'Exercise 6.13');
+    assert.equal(exercises[0].title, 'Exercise 6.13');
+    const { pieces: other } = await findPieces('What does Figure 6.1 show?');
+    assert.equal(other[0].title, 'Figure 6.1');
+});
