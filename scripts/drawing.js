@@ -1,4 +1,4 @@
-const REACH = 14;
+const REACH = 10;
 const GREY = '#a9a9a9';
 const PLAIN = ['', '#000000', GREY];
 
