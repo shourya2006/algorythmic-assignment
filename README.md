@@ -22,7 +22,7 @@ A tutor for one book chapter that gives hints and never the answer. The chapter 
 **For every question**
 
 1. `server/understand.js` reads the chat and works out what the student means now. "Explain it a bit more" becomes a full question, so there are no fixed rules for follow-ups. The browser sends the last 8 messages along, because the server remembers nothing.
-2. `server/search.js` turns that question into numbers too and takes the 5 closest pieces.
+2. `server/search.js` turns that question into numbers too and takes the 8 closest pieces.
 3. `server/guard.js` asks a second transformer, made only for yes or no decisions, if the student wants an exercise solved.
 4. `server/tutor.js` lets the first transformer reply. If not, it is free to help with anything in the chapter: explain, compare, or convert the book's code to another language. If so, it may only give a hint.
 5. `server/check.js` looks for wrong comparisons, page numbers and long hints with plain code. Then the guard reads the reply twice: once next to the solutions, to stop leaks, and once next to the chapter, to stop wrong facts. It never sees the student's message there, so begging can't change its mind.
