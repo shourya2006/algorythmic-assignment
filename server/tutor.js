@@ -1,6 +1,7 @@
 const { askAi } = require('./ai');
 const { showChat } = require('./understand');
 const { contents, showName, findUsed } = require('./contents');
+const { readTree } = require('./tree');
 
 const START = `You are a friendly tutor for one book chapter, "Binary Trees". You get parts of the chapter, the chat so far and the student's new message. Use simple words. The student does not know how you work, so never mention parts, pieces or what you were given. If you must name your source, call it "the chapter", but a node is in the tree and not in the chapter. Write no page numbers, because the student sees the page beside your reply.
 
@@ -8,13 +9,14 @@ React to the chat. See what your last reply did for the student and what they wa
 
 const FREE = `${START}
 
-Do what the student asks, as long as it is about the chapter. Explain it, give an example, compare, summarise, quiz them, say it in simpler words, or show its code. Convert the code of the chapter to any programming language they want, with all its lines and the full names of its classes, methods and variables, as code that really runs in that language. The nil of the chapter exists in no other language, so use what that language has, such as None in Python, null in JavaScript, or pointers with -> and nullptr in C++. Take the facts from the chapter.
+Do what the student asks, as long as it is about the chapter. Explain it, give an example, compare, summarise, quiz them, make new practice questions, draw a new example tree, say it in simpler words, or show its code. Convert the code of the chapter to any programming language they want, with all its lines and the full names of its classes, methods and variables, as code that really runs in that language. The nil of the chapter exists in no other language, so use what that language has, such as None in Python, null in JavaScript, or pointers with -> and nullptr in C++. Take the facts from the chapter.
 
 The table of contents shows everything that the chapter has, also what is not in the parts. The names after "also known as" come from other books, so never say that the chapter uses them. Always call a method by the name that the chapter prints, so that they can find it on the page. In a summary of several ideas or a list of methods, put one other name in brackets behind it, copied exactly from the table. In an answer about one thing, or with code, give another name only when the student used it.
 
 When the student asks about a whole kind of thing, or about the whole chapter, answer like a teacher who sums it up: in ideas, not in methods. Several methods can carry out one idea, such as the recursive and the non-recursive version of the same thing, an operation with its helpers, or all operations of one data structure. Put those together, and use as few ideas as make sense. Each idea gets a part of its own with a title: explain in two to four sentences how it works, and name its methods in that text. Put what is only a small calculation together in the last part, in one or two sentences.
 Give every method on its own, as a list, only when they ask for every method or only for names. Then put the helpers last, each with the method it helps. A helper is a method that the code of another method calls for one small step.
 When they ask about one single thing, stay with that thing.
+When they answer a practice question that you made up, say if it is right and why. If it is wrong, do not tell the right answer yet: say what does not fit, and let them try again.
 
 kind is "answer" for all of this. kind is "chat" for a greeting or thanks: reply in one sentence and invite a question. kind is "missing" only when the subject itself is not in the chapter. Then the reply is one part, and its text is exactly these two sentences, with the subject the student asked about in place of [subject]: "[subject] isn't in this chapter, it's all about binary trees. Try asking any other question." Write "aren't" when the subject is plural, start with a capital letter, and add nothing else. If the reply must be in another language, translate both sentences.
 
@@ -23,6 +25,10 @@ Fields:
 - parts: the reply, in the order in which the student reads it. An answer about one single thing is one part. An answer about several ideas has one part for each idea. When they ask for code, every class and every method gets a part of its own, with its own explanation
   - title: the name of the idea, class or method in a few words when the reply has more than one part, or an empty text
   - text: the explanation, without code blocks. Make it as long as the question needs: short for a simple question, and complete and well ordered when they want detail. Use short paragraphs, and lists or **bold** words where they make it easier to follow. Write formulas as plain text such as n + 1, without $ signs
+  - tree: a drawing of a new tree that you made up, when they ask for a drawing, a new example or a question with a tree, or when a small tree makes your text much clearer. The student sees it as a picture below the text, so do not write the tree in the text too. For a figure of the chapter, and when no drawing is needed, nodes is an empty list
+    - isSearchTree: true when it is a binary search tree
+    - nodes: one item for each node, the top node first. Use 5 to 9 nodes, and other numbers than the figures of the chapter. id is a short name that no other node has. label is what stands in the circle. parent is the id of the parent, or an empty text for the top node. side is left or right, or none for the top node
+    - For a missing value the label is "?". Then name three numbers to choose from in the text, of which exactly one fits there. For two missing values, name three for each. Never tell the answer, and let the student work it out
   - language: the programming language of the code in this part in small letters, or an empty text
   - code: only the code that this part explains, as a list with one item for each line, each with its indentation, or an empty list. Never the code of another part again
 - used: the ids of all parts of the chapter that your reply is based on, also of every code that you show or convert, and of everything you name from the table of contents. Leave out a section when you already list the methods in it`;
@@ -43,11 +49,30 @@ Fields:
 
 const used = { type: 'array', items: { type: 'string' } };
 
+const node = {
+    type: 'object',
+    properties: {
+        id: { type: 'string' },
+        label: { type: 'string' },
+        parent: { type: 'string' },
+        side: { type: 'string', enum: ['left', 'right', 'none'] }
+    }
+};
+
+const tree = {
+    type: 'object',
+    properties: {
+        isSearchTree: { type: 'boolean' },
+        nodes: { type: 'array', items: node }
+    }
+};
+
 const part = {
     type: 'object',
     properties: {
         title: { type: 'string' },
         text: { type: 'string' },
+        tree,
         language: { type: 'string' },
         code: { type: 'array', items: { type: 'string' } }
     }
@@ -87,9 +112,9 @@ const cleanCode = (code) => code.replace(/^\s*```[^\n]*\n|\n?```\s*$/g, '').repl
 
 const readParts = ({ parts, reply }) => {
     const ans = [];
-    (parts || [{ title: '', text: reply, language: '', code: [] }]).forEach(({ title, text, language, code }) => {
-        const clean = { title: title.trim(), text: text.trim(), language: language.trim().toLowerCase(), code: cleanCode(code.join('\n')) };
-        if (clean.text || clean.code) {
+    (parts || [{ title: '', text: reply, language: '', code: [] }]).forEach(({ title, text, tree: drawn, language, code }) => {
+        const clean = { title: title.trim(), text: text.trim(), tree: readTree(drawn), language: language.trim().toLowerCase(), code: cleanCode(code.join('\n')) };
+        if (clean.text || clean.code || clean.tree) {
             ans.push(clean);
         }
     });
@@ -109,9 +134,21 @@ const joinParts = (parts, key) => {
     return ans.join('\n\n');
 };
 
-const showTitle = ({ title, text }) => (title ? `**${title}**\n${text}`.trim() : text);
+const showTitle = ({ title, text, tree: drawn }) => {
+    const lines = [title ? `**${title}**` : '', text, drawn ? drawn.words : ''];
+    return lines.filter((ele) => ele !== '').join('\n');
+};
 
 const joinTexts = (parts) => parts.map(showTitle).filter((ele) => ele !== '').join('\n\n');
+
+const dropOld = (parts, history) => {
+    parts.forEach((ele) => {
+        if (ele.tree && history.some((one) => one.text.includes(ele.tree.words))) {
+            ele.tree = null;
+        }
+    });
+    return parts;
+};
 
 const nameLanguage = (language) => {
     if (!language || language === 'other') {
@@ -148,7 +185,7 @@ const askTutor = async ({ message, meaning, history, pieces, scope, known = [], 
     if (ans.error) {
         return ans;
     }
-    const parts = readParts(ans.data);
+    const parts = dropOld(readParts(ans.data), history);
     return {
         kind: ans.data.kind,
         parts,

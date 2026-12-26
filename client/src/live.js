@@ -1,3 +1,5 @@
+const DRAWING = 200;
+
 const closeMarks = (text) => {
     let ans = text;
     ['**', '`'].forEach((mark) => {
@@ -18,8 +20,8 @@ const cutText = (text, count) => {
 
 const countLetters = (parts) => {
     let sum = 0;
-    parts.forEach(({ title = '', text, code }) => {
-        sum += title.length + text.length + code.length;
+    parts.forEach(({ title = '', text, tree, code }) => {
+        sum += title.length + text.length + (tree ? DRAWING : 0) + code.length;
     });
     return sum;
 };
@@ -27,7 +29,7 @@ const countLetters = (parts) => {
 const cutParts = (parts, count) => {
     const ans = [];
     let left = count;
-    parts.forEach(({ title = '', text, language, code }) => {
+    parts.forEach(({ title = '', text, tree, language, code }) => {
         if (left <= 0) {
             return;
         }
@@ -35,6 +37,10 @@ const cutParts = (parts, count) => {
         left -= title.length;
         part.text = left > 0 ? cutText(text, left) : '';
         left -= text.length;
+        if (tree && left > 0) {
+            part.tree = tree;
+            left -= DRAWING;
+        }
         part.code = code.slice(0, Math.max(0, left));
         left -= code.length;
         ans.push(part);

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import Box from '../doodle/Box';
 import Icon from '../doodle/Icon';
+import Drawing from '../doodle/Drawing';
 import Code from './Code';
 import { readParts } from '../parts';
 import { countLetters, cutParts } from '../live';
@@ -71,10 +72,11 @@ const showText = (text, isLive) => text.split(/(```[\s\S]+?```)/).map((bit, i) =
     return readBlocks(bit).map((ele, j) => showBlock(ele, `${i}-${j}`, isLive));
 });
 
-const showPart = ({ title, text, language, code }, i, isLive) => (
+const showPart = ({ title, text, tree, language, code }, i, isLive) => (
     <Fragment key={i}>
         {title && <h3 className="idea">{showWords(title, isLive)}</h3>}
         {showText(text, isLive)}
+        {tree && <Drawing tree={tree} />}
         {code && <Code language={language} code={code} />}
     </Fragment>
 );
@@ -92,7 +94,7 @@ const Reply = ({ message, isNew, open, onOpen, onGrow }) => {
     const parts = readParts(message);
     const { count, isLive } = useLive(countLetters(parts), isNew, onGrow);
     const shown = isLive ? cutParts(parts, count) : parts;
-    const figure = sources.find((ele) => ele.image);
+    const figure = parts.some((ele) => ele.tree) ? null : sources.find((ele) => ele.image);
 
     const body = (
         <>

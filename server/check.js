@@ -5,6 +5,7 @@ const { askAi } = require('./ai');
 const { guardReply, guardFacts } = require('./guard');
 const { contents } = require('./contents');
 const { showTitle } = require('./tutor');
+const { checkTree } = require('./tree');
 
 const solutionsFile = path.join(__dirname, '..', 'chapter', 'solutions.json');
 const MOST_WORDS = 65;
@@ -137,9 +138,14 @@ const showChapter = (found) => {
     return `${ans}\nTable of contents of the whole chapter:\n${contents}`;
 };
 
+const checkTrees = (parts) => {
+    const drawn = parts.find((ele) => ele.tree && checkTree(ele.tree, ele.text) !== '');
+    return drawn ? checkTree(drawn.tree, drawn.text) : '';
+};
+
 const checkReply = async (draft, { used, found, near, message }) => {
     const { kind, reply, code, parts } = draft;
-    const problem = checkNames(reply) || checkNumbers(reply) || checkHint(draft) || checkExercise(reply, message) || checkClasses(code, message);
+    const problem = checkNames(reply) || checkNumbers(reply) || checkHint(draft) || checkExercise(reply, message) || checkClasses(code, message) || checkTrees(parts);
     if (problem) {
         return { problem, model: 'code' };
     }

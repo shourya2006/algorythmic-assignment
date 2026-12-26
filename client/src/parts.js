@@ -4,8 +4,8 @@ const readParts = ({ text, code, parts }) => {
 
 const showParts = (message) => {
     const lines = [];
-    readParts(message).forEach(({ title, text, code }) => {
-        lines.push(title, text, code);
+    readParts(message).forEach(({ title, text, tree, code }) => {
+        lines.push(title, text, tree ? tree.words : '', code);
     });
     return lines.filter((ele) => Boolean(ele)).join('\n');
 };

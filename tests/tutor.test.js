@@ -17,7 +17,7 @@ const two = [
 test('every piece of code stays in a part of its own', () => {
     const parts = readParts({ parts: two });
     assert.equal(parts.length, 2);
-    assert.deepEqual(parts[0], { title: 'BTNode', text: 'The class.', language: 'python', code: 'class BTNode:\n    pass' });
+    assert.deepEqual(parts[0], { title: 'BTNode', text: 'The class.', tree: null, language: 'python', code: 'class BTNode:\n    pass' });
     assert.equal(parts[1].code, 'int depth(Node* u) {\n}');
     assert.equal(joinParts(parts, 'text'), 'The class.\n\nThe depth.');
 });
