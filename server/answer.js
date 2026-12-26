@@ -1,10 +1,13 @@
+const allPieces = require('../chapter/pieces.json');
 const { findPieces } = require('./search');
 const { understand } = require('./understand');
 const { askTutor } = require('./tutor');
 const { checkReply } = require('./check');
 const { guardMessage } = require('./guard');
+const { findStep, makeOffer } = require('./practice');
 
 const TRIES = 2;
+const figures = allPieces.filter((ele) => ele.kind === 'diagram');
 
 const toSource = ({ id, kind, title, section, boxes, image }) => ({
     id,
@@ -57,27 +60,39 @@ const makeSafeHint = (piece) => ({
     isSafe: true
 });
 
+const putNamedFirst = ({ used, reply }) => {
+    const names = reply.match(/Figure \d+\.\d+/g) || [];
+    const named = figures.filter((ele) => names.includes(ele.title));
+    return [...new Set([...named, ...used])];
+};
+
 const showPlain = (exercises) => exercises.map((ele) => ele.text).join('\n');
 
 const answer = async ({ message, history }) => {
     const meaning = await understand(message, history);
     const { way, scope, pieces: found, known, exercises } = await findPieces(meaning);
     const asked = await guardMessage(message, history, showPlain(exercises));
-    let isHint = asked ? asked.wantsSolution : true;
+    const step = findStep(asked, history);
+    if (step === 'offer') {
+        return { ...makeOffer(), way, meaning };
+    }
+    const isShown = step === 'show';
+    const isPractice = isShown || step === 'try';
+    let isHint = step === 'hint';
     let pieces = found;
     const steps = [];
     let note = '';
 
     for (let i = 0; i < TRIES; i++) {
-        const draft = await askTutor({ message, meaning, history, pieces, scope, known, isHint, language: asked && asked.language, note });
+        const draft = await askTutor({ message, meaning, history, pieces, scope, known, isHint, isShown, language: asked && asked.language, note });
         if (draft.error) {
             return { error: draft.error, steps };
         }
-        const { used } = draft;
+        const used = putNamedFirst(draft);
         pieces = [...new Set([...pieces, ...used])];
         const needsPiece = ['answer', 'hint'].includes(draft.kind) && used.length === 0;
         const shown = needsPiece ? [pieces[0]] : used;
-        const { problem, isLeak, model, error } = await checkReply(draft, { used: shown, found: pieces, near: exercises, message });
+        const { problem, isLeak, model, error } = await checkReply(draft, { used: shown, found: pieces, near: exercises, message, history, isPractice });
         steps.push({ kind: draft.kind, reply: draft.reply, code: draft.code, tutor: draft.model, guard: model || '', problem });
 
         if (error) {

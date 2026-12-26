@@ -2,7 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const pieces = require('../chapter/pieces.json');
 const { askAi } = require('./ai');
-const { guardReply, guardFacts } = require('./guard');
+const { guardReply, guardFacts, guardPractice } = require('./guard');
+const { showChat } = require('./understand');
 const { contents } = require('./contents');
 const { showTitle } = require('./tutor');
 const { checkTree } = require('./tree');
@@ -143,7 +144,14 @@ const checkTrees = (parts) => {
     return drawn ? checkTree(drawn.tree, drawn.text) : '';
 };
 
-const checkReply = async (draft, { used, found, near, message }) => {
+const checkFacts = (text, { used, found, code, history, isPractice }) => {
+    if (isPractice) {
+        return guardPractice(text, showChapter(found), showChat(history));
+    }
+    return used.length > 0 ? guardFacts(text, showChapter(found), code !== '') : null;
+};
+
+const checkReply = async (draft, { used, found, near, message, history, isPractice }) => {
     const { kind, reply, code, parts } = draft;
     const problem = checkNames(reply) || checkNumbers(reply) || checkHint(draft) || checkExercise(reply, message) || checkClasses(code, message) || checkTrees(parts);
     if (problem) {
@@ -156,8 +164,8 @@ const checkReply = async (draft, { used, found, near, message }) => {
     const own = used.filter((ele) => ele.kind === 'exercise' && !near.includes(ele));
     const secret = showExercises([...own, ...near]);
     const [verdict, facts] = await Promise.all([
-        guardReply(text, secret, kind === 'hint'),
-        used.length > 0 ? guardFacts(text, showChapter(found), code !== '') : null
+        guardReply(text, secret, kind === 'hint', isPractice),
+        checkFacts(text, { used, found, code, history, isPractice })
     ]);
     if (!verdict) {
         return askBackup(draft, text, used, secret);

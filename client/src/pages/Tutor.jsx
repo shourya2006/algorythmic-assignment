@@ -193,7 +193,7 @@ const Tutor = ({ id, first, onFirst }) => {
                                     {ele.quote && <Quote quote={ele.quote} />}
                                     {ele.text}
                                 </Box>
-                                : <Reply key={i} message={ele} isNew={i === fresh && i === messages.length - 1} open={open} onOpen={show} onGrow={i === messages.length - 1 ? follow : undefined} />
+                                : <Reply key={i} message={ele} isNew={i === fresh && i === messages.length - 1} open={open} onOpen={show} onGrow={i === messages.length - 1 ? follow : undefined} onPick={i === messages.length - 1 ? (text) => send(text, messages) : undefined} />
                         ))}
                         {isWaiting && <Thinking />}
                         <div ref={end} />

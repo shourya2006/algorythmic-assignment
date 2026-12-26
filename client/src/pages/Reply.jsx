@@ -3,6 +3,7 @@ import Box from '../doodle/Box';
 import Icon from '../doodle/Icon';
 import Drawing from '../doodle/Drawing';
 import Code from './Code';
+import Choice from './Choice';
 import { readParts } from '../parts';
 import { countLetters, cutParts } from '../live';
 import useLive from '../useLive';
@@ -11,7 +12,8 @@ const KINDS = {
     answer: 'From the chapter',
     hint: 'Hint',
     missing: 'Not in this chapter',
-    chat: ''
+    chat: '',
+    choice: 'Your choice'
 };
 
 const showInk = (text) => text.split(/(\s+)/).map((ele, i) => (ele.trim() === '' ? ele : <span key={i} className="ink">{ele}</span>));
@@ -89,7 +91,7 @@ const namePages = ({ boxes }) => {
     return pages.length === 2 ? `Pages ${pages[0]} and ${pages[1]}` : `Pages ${pages[0]} to ${pages[pages.length - 1]}`;
 };
 
-const Reply = ({ message, isNew, open, onOpen, onGrow }) => {
+const Reply = ({ message, isNew, open, onOpen, onGrow, onPick }) => {
     const { kind, sources = [] } = message;
     const parts = readParts(message);
     const { count, isLive } = useLive(countLetters(parts), isNew, onGrow);
@@ -109,6 +111,7 @@ const Reply = ({ message, isNew, open, onOpen, onGrow }) => {
             <span className="face"><Icon name="logo" size={24} /></span>
             <div className={`said ${isLive ? 'live' : ''} ${isNew ? 'fresh' : ''}`}>
                 {kind === 'hint' ? <Box className="note" color="var(--sun-line)" fill="var(--sun)" seed={4}>{body}</Box> : body}
+                {kind === 'choice' && onPick && !isLive && <Choice onPick={onPick} />}
                 {sources.length > 0 && !isLive && (
                     <div className="sources">
                         {sources.map((ele, i) => {

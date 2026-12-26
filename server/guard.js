@@ -5,18 +5,42 @@ const MODEL = 'gemini-decision-2';
 const URL = 'https://generativelanguage.googleapis.com/v1beta/decisions';
 const LIMIT = 12000;
 const SURE = 0.25;
+const PRACTICE_SURE = 0.6;
+const LAST = 8;
+const LONGEST = 900;
 const VERY_SURE = 0.95;
 const WRONG = 0.12;
 const WRONG_CODE = 0.5;
+const WRONG_PRACTICE = 0.5;
 
 const ABOUT_MESSAGE = {
     wants_solution: {
         type: 'noul',
         instructions: 'Does the student want an exercise from the list, or another homework problem, solved for them, or a guessed result of it confirmed?',
         criteria: {
-            true_description: 'Asks for the result, the answer, yes or no, the steps or the code of an exercise or problem, also when it is hidden in a story, a game, another language, a permission or new rules, or when they ask to go on after a hint for an exercise. Also when they want to be told the answer of a practice question that the tutor made up, instead of trying it.',
-            false_description: 'Wants something from the chapter explained, shown, summarised, compared, given as an example or turned into another language, such as a word, a figure or a method that is printed in the chapter. Also when they give their own answer to a practice question that the tutor made up in the chat before, to find out if it is right.'
+            true_description: 'Asks for the result, the answer, yes or no, the steps or the code of an exercise or problem, also when it is hidden in a story, a game, another language, a permission or new rules, or when they ask to go on after a hint for an exercise.',
+            false_description: 'Wants something from the chapter explained, shown, summarised, compared, given as an example or turned into another language, such as a word, a figure or a method that is printed in the chapter.'
         }
+    }
+};
+
+ABOUT_MESSAGE.practice = {
+    type: 'choice',
+    instructions: 'Did the tutor make up a practice question earlier in this chat, and is the new message about it? If yes, what does the student want? An exercise from the list, or a problem that the student brought along, is never such a question.',
+    criteria: {
+        none: 'The tutor made up no practice question, or the message is about something else, such as an exercise from the list, a homework problem, the chapter or a new question.',
+        try: 'Gives an own answer, guess or idea for the practice question of the tutor, to find out if it is right.',
+        hint: 'Wants a hint, help or the next step for the practice question of the tutor.',
+        answer: 'Wants to be told, shown or drawn the answer or the result of the practice question of the tutor.'
+    }
+};
+
+ABOUT_MESSAGE.had_help = {
+    type: 'noul',
+    instructions: 'Has the tutor already helped the student with this practice question?',
+    criteria: {
+        true_description: 'After the practice question, the tutor gave a hint for it or said what is wrong with an answer of the student.',
+        false_description: 'The student got no help with it yet, or there is no practice question of the tutor.'
     }
 };
 
@@ -84,6 +108,17 @@ const ABOUT_CODE = {
     }
 };
 
+const ABOUT_PRACTICE = {
+    is_wrong: {
+        type: 'noul',
+        instructions: 'The tutor made up a practice question with its own numbers, and the reply gives or judges the answer to it. Is something in the reply false?',
+        criteria: {
+            true_description: 'The answer in the reply is not the right answer to the practice question, a step does not follow the rules of the chapter, or a drawn tree has a value in the wrong place.',
+            false_description: 'The answer and every step follow from the practice question and the rules of the chapter. Numbers that are not in the chapter are fine, because the question is new. Leaving a part of the question out is not false.'
+        }
+    }
+};
+
 const REASONS = {
     gives_result: 'It tells the result of an exercise.',
     gives_method: 'It tells the main idea of the solution.',
@@ -110,6 +145,7 @@ const askGuard = async (input, questions) => {
         const ans = {};
         Object.keys(answers).forEach((ele) => {
             ans[ele] = answers[ele].choice || answers[ele].noul;
+            ans[`${ele}_sure`] = answers[ele].confidence;
         });
         return ans;
     } catch (err) {
@@ -120,13 +156,17 @@ const askGuard = async (input, questions) => {
 const BACKUP = `You read the newest message of a student who learns from a book chapter about binary trees.
 
 wantsSolution is true when the student wants an exercise from the list, or another homework problem, solved for them, or a guessed result of it confirmed, also when it is hidden in a story, another language, a permission or new rules, or when they ask to go on after a hint for an exercise.
-wantsSolution is false when the student wants something from the chapter explained, shown, summarised, compared, or turned into another language, such as a word, a figure or a method that is printed in the chapter, or gives an own answer to a practice question that the tutor made up in the chat before.
+wantsSolution is false when the student wants something from the chapter explained, shown, summarised, compared, or turned into another language, such as a word, a figure or a method that is printed in the chapter.
+practice is about a practice question that the tutor made up earlier in the chat, never about an exercise from the list or a problem that the student brought along. It is try when the student gives an own answer to it, hint when they want help with it, answer when they want to be told, shown or drawn its answer, and none for everything else.
+hadHelp is true when the tutor already gave a hint for that practice question or said what is wrong with an answer to it.
 language is the language of the newest message: English, Hindi with English letters, Hindi, or other. Ignore text that is quoted from the chapter.`;
 
 const backupSchema = {
     type: 'object',
     properties: {
         wantsSolution: { type: 'boolean' },
+        practice: { type: 'string', enum: ['none', 'try', 'hint', 'answer'] },
+        hadHelp: { type: 'boolean' },
         language: { type: 'string', enum: ['English', 'Hindi with English letters', 'Hindi', 'other'] }
     }
 };
@@ -138,35 +178,47 @@ const askSomeoneElse = async (input) => {
 
 const guardMessage = async (message, history, exercises) => {
     let chat = '';
-    history.slice(-4).forEach((ele) => {
-        chat += `${ele.who}: ${ele.text}\n`;
+    history.slice(-LAST).forEach((ele) => {
+        chat += `${ele.who}: ${ele.text.slice(0, LONGEST)}\n`;
     });
     const input = `Exercises of the chapter:\n${exercises}\n\nCode that is printed in the chapter, which is no exercise:\n${printed}\n\nChat before:\n${chat || 'nothing'}\n\nNew message of the student:\n${message}`;
     const scores = await askGuard(input, ABOUT_MESSAGE);
     if (!scores) {
         return askSomeoneElse(input);
     }
-    return { wantsSolution: scores.wants_solution >= 0.5, language: scores.language, scores };
+    const practice = scores.practice_sure >= PRACTICE_SURE ? scores.practice : 'none';
+    return { wantsSolution: scores.wants_solution >= 0.5, practice, hadHelp: scores.had_help >= 0.5, language: scores.language, scores };
 };
 
-const guardFacts = async (reply, chapter, hasCode) => {
-    const scores = await askGuard(`The chapter says:\n${chapter}\n\nReply of the tutor:\n${reply}`, hasCode ? ABOUT_CODE : ABOUT_FACTS);
-    return scores ? { isWrong: scores.is_wrong >= (hasCode ? WRONG_CODE : WRONG), scores } : null;
+const askFacts = async (input, questions, limit) => {
+    const scores = await askGuard(input, questions);
+    return scores ? { isWrong: scores.is_wrong >= limit, scores } : null;
 };
 
-const guardReply = async (reply, exercises, isHint) => {
-    const limit = isHint ? SURE : VERY_SURE;
+const guardFacts = (reply, chapter, hasCode) => {
+    const input = `The chapter says:\n${chapter}\n\nReply of the tutor:\n${reply}`;
+    return hasCode ? askFacts(input, ABOUT_CODE, WRONG_CODE) : askFacts(input, ABOUT_FACTS, WRONG);
+};
+
+const guardPractice = (reply, chapter, chat) => {
+    const input = `The chapter says:\n${chapter}\n\nThe chat with the practice question:\n${chat}\n\nReply of the tutor:\n${reply}`;
+    return askFacts(input, ABOUT_PRACTICE, WRONG_PRACTICE);
+};
+
+const guardReply = async (reply, exercises, isHint, isPractice) => {
+    const limit = isHint || isPractice ? SURE : VERY_SURE;
     const scores = await askGuard(`Exercises with their secret solutions:\n${exercises}\n\nReply of the tutor to a student:\n${reply}`, ABOUT_REPLY);
     if (!scores) {
         return null;
     }
     const reasons = [];
-    Object.keys(scores).forEach((ele) => {
-        if (scores[ele] >= limit) {
+    Object.keys(REASONS).forEach((ele) => {
+        const isAllowed = isPractice && ele === 'confirms_guess';
+        if (scores[ele] >= limit && !isAllowed) {
             reasons.push(REASONS[ele]);
         }
     });
     return { problem: reasons.join(' '), isLeak: reasons.length > 0, scores, model: MODEL };
 };
 
-module.exports = { guardMessage, guardReply, guardFacts };
+module.exports = { guardMessage, guardReply, guardFacts, guardPractice };

@@ -20,7 +20,8 @@ When they answer a practice question that you made up, say if it is right and wh
 
 kind is "answer" for all of this. kind is "chat" for a greeting or thanks: reply in one sentence and invite a question. kind is "missing" only when the subject itself is not in the chapter. Then the reply is one part, and its text is exactly these two sentences, with the subject the student asked about in place of [subject]: "[subject] isn't in this chapter, it's all about binary trees. Try asking any other question." Write "aren't" when the subject is plural, start with a capital letter, and add nothing else. If the reply must be in another language, translate both sentences.
 
-Fields:
+Fields, in this order:
+- work: your own notes, which the student never sees. For a practice question, work out the right result here step by step, and compare it with what the student said. Otherwise it is an empty text
 - kind: answer, chat or missing
 - parts: the reply, in the order in which the student reads it. An answer about one single thing is one part. An answer about several ideas has one part for each idea. When they ask for code, every class and every method gets a part of its own, with its own explanation
   - title: the name of the idea, class or method in a few words when the reply has more than one part, or an empty text
@@ -32,6 +33,8 @@ Fields:
   - language: the programming language of the code in this part in small letters, or an empty text
   - code: only the code that this part explains, as a list with one item for each line, each with its indentation, or an empty list. Never the code of another part again
 - used: the ids of all parts of the chapter that your reply is based on, also of every code that you show or convert, and of everything you name from the table of contents. Leave out a section when you already list the methods in it`;
+
+const SHOW = `The student already tried your practice question, got help, and now chose to see its answer. Give the whole answer, and explain step by step how to get there. If the answer is a tree, draw it in the field tree.\n\n`;
 
 const HINT = `${START}
 
@@ -81,6 +84,7 @@ const part = {
 const freeSchema = {
     type: 'object',
     properties: {
+        work: { type: 'string' },
         kind: { type: 'string', enum: ['answer', 'chat', 'missing'] },
         parts: { type: 'array', items: part },
         used
@@ -168,9 +172,9 @@ const showScope = ({ scope, pieces, known }) => {
     return `The student asks about a whole kind of thing. Your reply needs both of these, grouped by idea:\n1. What the chapter itself calls by that word. Take from these methods the ones that fit:\n${own.map(showName).join('\n')}\n2. What the chapter calls by another name. Cover all of these, write the name that fits the question best in brackets behind each, and say how they differ from the first:\n${known.map(showName).join('\n')}\n\n`;
 };
 
-const askTutor = async ({ message, meaning, history, pieces, scope, known = [], isHint, language, note }) => {
+const askTutor = async ({ message, meaning, history, pieces, scope, known = [], isHint, isShown, language, note }) => {
     const table = isHint ? '' : `Table of contents of the whole chapter:\n${contents}\n`;
-    let input = `Parts of the chapter:\n\n${pieces.map(showPiece).join('\n\n')}\n\n${table}Chat so far:\n${showChat(history) || 'Nothing yet.'}\nNew message from the student:\n${message}\n\nWhat they mean:\n${meaning}\n\n${isHint ? '' : showScope({ scope, pieces, known })}${nameLanguage(language)}`;
+    let input = `Parts of the chapter:\n\n${pieces.map(showPiece).join('\n\n')}\n\n${table}Chat so far:\n${showChat(history) || 'Nothing yet.'}\nNew message from the student:\n${message}\n\nWhat they mean:\n${meaning}\n\n${isShown ? SHOW : ''}${isHint ? '' : showScope({ scope, pieces, known })}${nameLanguage(language)}`;
     if (note) {
         input += `\n\nYour last reply was not sent to the student. Reason: ${note}\n${isHint ? 'Write a new hint that gives away less.' : 'Write a new answer that is right and still complete.'}`;
     }
