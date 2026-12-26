@@ -23,12 +23,17 @@ Fill in the fields in this order:
 
 const schema = form({ shows: text, left: text, leaks: yesNo, wrong: yesNo, reason: text });
 
-const solutions = {};
-if (fs.existsSync(solutionsFile)) {
-    JSON.parse(fs.readFileSync(solutionsFile, 'utf-8')).forEach((ele) => {
-        solutions[`Exercise ${ele.exercise.replace('Exercise ', '')}`] = ele.solution;
+const readSolutions = () => {
+    const saved = fs.existsSync(solutionsFile) ? fs.readFileSync(solutionsFile, 'utf-8') : process.env.SOLUTIONS;
+    const ans = {};
+    JSON.parse(saved || '[]').forEach((ele) => {
+        ans[`Exercise ${ele.exercise.replace('Exercise ', '')}`] = ele.solution;
     });
-}
+    console.log(`the guard knows ${Object.keys(ans).length} solutions`);
+    return ans;
+};
+
+const solutions = readSolutions();
 
 const showExercises = (exercises) =>
     exercises
