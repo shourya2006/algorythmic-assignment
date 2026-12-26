@@ -57,7 +57,9 @@ app.post('/api/ask', async (req, res) => {
             return res.status(503).json({ message: 'The tutor needs a short rest because many people are asking. Try again in a minute.' });
         }
         steps.forEach((ele) =>
-            console.log(`${ele.kind} written by ${ele.tutor}, guarded by ${ele.guard || 'nobody'}: ${ele.problem || 'fine'}`)
+            console.log(
+                `${ele.kind} written by ${ele.tutor}, guarded by ${ele.guard || 'nobody'}: ${ele.problem ? `${ele.problem} It was: ${ele.reply}` : 'fine'}`
+            )
         );
         return res.status(200).json({ kind, reply, parts, sources });
     } catch (err) {

@@ -132,9 +132,9 @@ const FACTS = {
     step: {
         limit: 0.5,
         is_wrong: isTrue(
-            'The student answered a question of the tutor about an exercise, and the reply judges this answer. Is something in the reply false?',
-            'The reply calls a wrong answer right or a right answer wrong, or a statement in it contradicts the chapter, for example a wrong number or a wrong child.',
-            'The judgement is right, and every statement fits the chapter, its figures and its exercises. A reply that only asks a question is not false.'
+            'The student and the tutor work on an exercise or a practice question step by step, and its tree changes with every step that they did in the chat. Is something in the reply false?',
+            'The reply calls a wrong answer right or a right answer wrong, or a statement in it is false for the tree as it is after the steps in the chat, or it contradicts the chapter, for example a wrong number or a wrong child.',
+            'The judgement is right, and every statement fits the chapter or the tree as it is after the steps in the chat, also when the figure in the chapter still shows the tree from before, or when the numbers are not in the chapter because the question is new. A reply that only asks a question is not false.'
         )
     }
 };

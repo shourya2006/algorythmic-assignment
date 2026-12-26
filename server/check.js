@@ -131,8 +131,8 @@ const checkLeak = (reply, secret, { kind, message, history, isPractice, isStep }
     return guardReply(reply, secret, { isHint, isPractice, told: isHint ? told : '' });
 };
 
-const checkFacts = (reply, { used, found, code, message, history, isPractice, isStep }) => {
-    if (isStep) {
+const checkFacts = (reply, { used, found, code, message, history, isPractice, isLater }) => {
+    if (isLater) {
         return guardFacts(reply, showChapter(found), 'step', `${showChat(history)}Student: ${message}`);
     }
     if (isPractice) {
@@ -159,16 +159,17 @@ const checkReply = async (draft, { used, found, near, message, history, isPracti
     const shown = parts.map((ele) => `${showTitle(ele)}\n${ele.code}`.trim()).join('\n\n');
     const own = used.filter((ele) => ele.kind === 'exercise' && !near.includes(ele));
     const secret = showExercises([...own, ...near]);
+    const isLater = isStep || (kind === 'hint' && history.length > 0);
     const [verdict, facts] = await Promise.all([
         checkLeak(shown, secret, { kind, message, history, isPractice, isStep }),
-        checkFacts(shown, { used, found, code, message, history, isPractice, isStep })
+        checkFacts(shown, { used, found, code, message, history, isPractice, isLater })
     ]);
     if (!verdict) {
         return askBackup(draft, shown, used, secret);
     }
     if (!verdict.problem && facts && facts.isWrong) {
         return {
-            problem: `Something in it does not fit the chapter. Go through every step, number, child and ${code ? 'line of code' : 'figure'} again and correct what is wrong or missing.`,
+            problem: `Something in it does not fit the chapter${isLater ? ' or the tree after the steps in the chat' : ''}. Go through every step, number, child and ${code ? 'line of code' : 'figure'} again and correct what is wrong or missing.`,
             isLeak: false,
             model: verdict.model
         };
