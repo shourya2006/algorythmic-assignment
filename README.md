@@ -1,4 +1,4 @@
-# Chapter tutor
+# AITutor
 
 A tutor for one book chapter that gives hints and never the answer. The chapter is "Binary Trees" from [Open Data Structures](https://opendatastructures.org) by Pat Morin (Java edition, pages 133 to 151).
 

@@ -6,7 +6,7 @@ import Starters from './Starters';
 const Landing = ({ onAsk }) => (
     <div className="landing">
         <header className="top">
-            <span className="name"><Icon name="logo" size={30} />Chapter tutor</span>
+            <span className="name"><Icon name="logo" size={30} />AITutor</span>
         </header>
 
         <main>

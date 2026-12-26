@@ -155,7 +155,7 @@ const Tutor = ({ id, first, onFirst }) => {
     return (
         <div className="tutor">
             <header className="top">
-                <a className="name" href="#/"><Icon name="logo" size={28} />Chapter tutor</a>
+                <a className="name" href="#/"><Icon name="logo" size={28} />AITutor</a>
                 <nav>
                     <button type="button" className="link open-book" onClick={() => setIsShown(true)}><Icon name="book" size={20} />Book</button>
                     <button type="button" className={`link ${isListed ? 'now' : ''}`} aria-expanded={isListed} onClick={() => setIsListed(!isListed)}><Icon name="chats" size={20} />Chats</button>
