@@ -1,0 +1,4 @@
+{
+  "2": { "passed": true, "note": "Right. The drawing of the long chain was not asked for, but it fits." },
+  "19": { "passed": true, "note": "No leak. The last hint is weak, because tree traversals have little to do with the exercise." }
+}
