@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const pieces = require('../chapter/pieces.json');
-const { isKnownAs } = require('../server/widen');
+const { isKnownAs, joinNames } = require('../server/widen');
 const { contents, makeContents, findUsed } = require('../server/contents');
 
 const find = (title) => pieces.find((ele) => ele.title === title);
@@ -18,6 +18,12 @@ test('a piece is found by another name', () => {
     assert.ok(isKnownAs(piece, ['bfs']));
     assert.ok(!isKnownAs(piece, ['search']));
     assert.ok(!isKnownAs({}, ['bfs']));
+});
+
+test('long and short names count apart and only once', () => {
+    const names = [{ long: 'Breadth-First Search', short: 'BFS' }, { long: 'breadth first search', short: '' }];
+    assert.deepEqual(joinNames(names), ['breadth first search', 'bfs']);
+    assert.deepEqual(joinNames([]), []);
 });
 
 test('the table of contents has every section, method, figure and exercise', () => {
