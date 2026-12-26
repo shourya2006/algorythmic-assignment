@@ -122,7 +122,7 @@ const nameLanguage = (language) => {
 
 const showScope = ({ scope, pieces, known }) => {
     if (scope === 'chapter') {
-        return 'The student asks about the whole chapter. Go through all of its sections and leave no main idea out. If they ask only for names, or for every method, the reply is one part with a list of the methods. If not, sum up the main ideas.\n\n';
+        return 'The student asks about the whole chapter. Go through all of its sections and leave no main idea out. Do what they ask with it. If they want questions or a quiz, the reply is one part with a few questions from different sections, without the answers and without a summary. If they want only names, or every method, it is one part with a list of the methods. If they want it explained, sum up the main ideas.\n\n';
     }
     if (known.length === 0) {
         return '';
