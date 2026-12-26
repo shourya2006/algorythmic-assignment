@@ -42,6 +42,27 @@ test('exactly one of the numbers to choose from fits', () => {
     );
 });
 
+test('the checker says which numbers fit, for any tree', () => {
+    const above = make([
+        ['a', '20', '', 'none'],
+        ['b', '15', 'a', 'left'],
+        ['c', '?', 'a', 'right']
+    ]);
+    assert.match(checkTree(above, 'Choose 17, 25 or 30.'), /Only a number above 20 fits .* but 25 and 30 all do/);
+    const between = make([
+        ['a', '7', '', 'none'],
+        ['b', '12', 'a', 'right'],
+        ['c', '?', 'b', 'left']
+    ]);
+    assert.match(checkTree(between, 'Choose 2, 8 or 10.'), /Only a number between 7 and 12 fits .* but 8 and 10 all do/);
+    assert.match(checkTree(between, 'Choose 1, 2 or 3.'), /none of the numbers/);
+    const below = make([
+        ['a', '5', '', 'none'],
+        ['b', '?', 'a', 'left']
+    ]);
+    assert.match(checkTree(below, 'Choose 1, 2 or 9.'), /Only a number below 5 fits/);
+});
+
 test('numbers in the wrong place are stopped', () => {
     assert.notEqual(
         checkTree(

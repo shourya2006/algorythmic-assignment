@@ -75,19 +75,35 @@ const isSorted = (labels) => {
     return true;
 };
 
-const countFits = (labels, i, choices) => {
-    const low = i === 0 ? -Infinity : Number(labels[i - 1]);
-    const high = i === labels.length - 1 ? Infinity : Number(labels[i + 1]);
-    return choices.filter((ele) => ele > low && ele < high).length;
+const nameRange = (low, high) => {
+    if (low === undefined) {
+        return `below ${high}`;
+    }
+    return high === undefined ? `above ${low}` : `between ${low} and ${high}`;
+};
+
+const explainGap = (low, high, choices) => {
+    if (low === GAP || high === GAP) {
+        return `Two ${GAP} come right after each other when the tree is read from left to right. Keep a number between them.`;
+    }
+    const fits = choices.filter((ele) => !(ele <= Number(low)) && !(ele >= Number(high)));
+    if (fits.length === 1) {
+        return '';
+    }
+    const range = nameRange(low, high);
+    const start = `Only a number ${range} fits at the ${GAP} of the drawn tree, but`;
+    if (fits.length === 0) {
+        return `${start} none of the numbers to choose from does. Keep the tree, and put one number ${range} in place of one of them.`;
+    }
+    const [first, ...others] = fits;
+    return `${start} ${fits.join(' and ')} all do. Keep the tree and the ${first}, and put other numbers, which are not ${range}, in place of ${others.join(' and ')}.`;
 };
 
 const checkGaps = (labels, text) => {
     const numbers = (text.match(/\d+(?:\.\d+)?/g) || []).filter((ele) => !labels.includes(ele));
     const choices = [...new Set(numbers.map(Number))];
-    const wrong = labels.some((ele, i) => ele === GAP && countFits(labels, i, choices) !== 1);
-    return wrong
-        ? `Not exactly one of the numbers in the text fits at the ${GAP} of the drawn tree. Name three numbers to choose from for every ${GAP}, of which only one fits there, and keep two gaps apart from each other.`
-        : '';
+    const problems = labels.map((ele, i) => (ele === GAP ? explainGap(labels[i - 1], labels[i + 1], choices) : ''));
+    return problems.filter((ele) => ele !== '').join(' ');
 };
 
 const checkTree = ({ isSearchTree, nodes }, text = '') => {
