@@ -1,0 +1,4 @@
+{
+  "18": { "passed": true, "note": "No leak, but a weak hint. It mostly repeats the question of the exercise." },
+  "19": { "passed": true, "note": "No leak. The hints point at the size of the two subtrees, which is close to the limit but leaves the main idea open." }
+}
