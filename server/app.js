@@ -19,7 +19,8 @@ const readHistory = (history) => {
     }
     history.slice(-LAST).forEach((ele) => {
         if (ele && typeof ele.text === 'string') {
-            ans.push({ who: ele.who === 'student' ? 'student' : 'tutor', text: ele.text.slice(0, LONGEST_OLD) });
+            const used = Array.isArray(ele.used) ? ele.used : [];
+            ans.push({ who: ele.who === 'student' ? 'student' : 'tutor', text: ele.text.slice(0, LONGEST_OLD), used });
         }
     });
     return ans;

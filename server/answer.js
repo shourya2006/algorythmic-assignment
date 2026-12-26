@@ -8,6 +8,7 @@ const { findStep, makeOffer } = require('./practice');
 
 const TRIES = 2;
 const figures = allPieces.filter((ele) => ele.kind === 'diagram');
+const allExercises = allPieces.filter((ele) => ele.kind === 'exercise');
 
 const toSource = ({ id, kind, title, section, boxes, image }) => ({
     id,
@@ -46,13 +47,15 @@ const makeSources = (used) => {
     return ans;
 };
 
-const makeSafe = (piece, isHint) => {
+const makeSafe = (piece, isHint, isStep) => {
     const isText = piece.kind === 'text';
-    const reply = isHint
-        ? `I can't give that one away, but I can show you where to start. Look at ${isText ? 'this part of the chapter' : piece.title}. What is the first thing you notice there that could help you?`
-        : `I am not sure enough to explain this in my own words. ${isText ? 'This part of the chapter' : piece.title} has what you are looking for, so read it there and ask me about anything that is unclear.`;
+    const name = isText ? 'this part of the chapter' : piece.title;
+    const answer = `I am not sure enough to explain this in my own words. ${isText ? 'This part of the chapter' : piece.title} has what you are looking for, so read it there and ask me about anything that is unclear.`;
+    const hint = `I can't give that one away, but I can show you where to start. Look at ${name}. What is the first thing you notice there that could help you?`;
+    const step = `Thanks for your answer! I can't say more about it without giving the solution away, so check it yourself with ${name}. Does it fit what you see there?`;
+    const reply = isStep ? step : isHint ? hint : answer;
     return {
-        kind: isHint ? 'hint' : 'answer',
+        kind: isStep ? 'step' : isHint ? 'hint' : 'answer',
         reply,
         sources: [toSource(piece)],
         isSafe: true,
@@ -67,11 +70,19 @@ const putNamedFirst = ({ used, reply }) => {
     return [...new Set([...named, ...used])];
 };
 
+const findTalked = (history) => {
+    const ids = history.flatMap((ele) => ele.used || []);
+    const names = history.flatMap((ele) => ele.text.match(/exercise \d+\.\d+/gi) || []).map((ele) => ele.toLowerCase());
+    return allExercises.filter((ele) => ids.includes(ele.id) || names.includes(ele.title.toLowerCase()));
+};
+
 const showPlain = (exercises) => exercises.map((ele) => ele.text).join('\n');
 
 const answer = async ({ message, history }) => {
     const meaning = await understand(message, history);
-    const { way, scope, pieces: found, known, exercises } = await findPieces(meaning);
+    const { way, scope, pieces: found, known, exercises: near } = await findPieces(meaning);
+    const talked = findTalked(history);
+    const exercises = [...new Set([...talked, ...near])];
     const asked = await guardMessage(message, history, showPlain(exercises));
     const step = findStep(asked, history);
     if (step === 'offer') {
@@ -79,8 +90,9 @@ const answer = async ({ message, history }) => {
     }
     const isShown = step === 'show';
     const isPractice = isShown || step === 'try';
+    const isStep = step === 'step';
     let isHint = step === 'hint';
-    let pieces = found;
+    let pieces = [...new Set([...found, ...talked])];
     const steps = [];
     let note = '';
 
@@ -93,6 +105,7 @@ const answer = async ({ message, history }) => {
             scope,
             known,
             isHint,
+            isStep,
             isShown,
             language: asked && asked.language,
             note
@@ -103,7 +116,7 @@ const answer = async ({ message, history }) => {
         const { kind, reply, code, parts } = draft;
         const used = putNamedFirst(draft);
         pieces = [...new Set([...pieces, ...used])];
-        const needsPiece = ['answer', 'hint'].includes(kind) && used.length === 0;
+        const needsPiece = ['answer', 'hint', 'step'].includes(kind) && used.length === 0;
         const shown = needsPiece ? [pieces[0]] : used;
         const { problem, isLeak, model, error } = await checkReply(draft, {
             used: shown,
@@ -111,7 +124,8 @@ const answer = async ({ message, history }) => {
             near: exercises,
             message,
             history,
-            isPractice
+            isPractice,
+            isStep
         });
         steps.push({ kind, reply, code, tutor: draft.model, guard: model || '', problem });
 
@@ -126,7 +140,7 @@ const answer = async ({ message, history }) => {
         note = `${problem}\nIt was: ${reply}\n${code}`;
     }
 
-    return { ...makeSafe(pieces[0], isHint), way, meaning, steps };
+    return { ...makeSafe(pieces[0], isHint, isStep), way, meaning, steps };
 };
 
-module.exports = { answer };
+module.exports = { answer, findTalked };

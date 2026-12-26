@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const pieces = require('../chapter/pieces.json');
 const { askAi } = require('./ai');
-const { guardReply, guardFacts } = require('./guard');
+const { guardReply, guardStep, guardFacts } = require('./guard');
 const { showChat } = require('./understand');
 const { contents } = require('./contents');
 const { showTitle } = require('./tutor');
@@ -68,7 +68,7 @@ const checkNumbers = (reply) => {
 };
 
 const checkHint = ({ kind, reply, code }) => {
-    if (kind !== 'hint') {
+    if (!['hint', 'step'].includes(kind)) {
         return '';
     }
     if (code || reply.includes('```')) {
@@ -119,14 +119,29 @@ const showChapter = (found) => {
 
 const checkTrees = (parts) => parts.map((ele) => (ele.tree ? checkTree(ele.tree, ele.text) : '')).find((ele) => ele !== '') || '';
 
-const checkFacts = (reply, { used, found, code, history, isPractice }) => {
+const checkLeak = (reply, secret, { kind, message, history, isPractice, isStep }) => {
+    const told = history
+        .filter((ele) => ele.who === 'tutor')
+        .map((ele) => ele.text)
+        .join('\n');
+    if (isStep) {
+        return guardStep(reply, secret, { told, said: message });
+    }
+    const isHint = kind === 'hint';
+    return guardReply(reply, secret, { isHint, isPractice, told: isHint ? told : '' });
+};
+
+const checkFacts = (reply, { used, found, code, message, history, isPractice, isStep }) => {
+    if (isStep) {
+        return guardFacts(reply, showChapter(found), 'step', `${showChat(history)}Student: ${message}`);
+    }
     if (isPractice) {
         return guardFacts(reply, showChapter(found), 'practice', showChat(history));
     }
     return used.length > 0 ? guardFacts(reply, showChapter(found), code === '' ? 'text' : 'code') : null;
 };
 
-const checkReply = async (draft, { used, found, near, message, history, isPractice }) => {
+const checkReply = async (draft, { used, found, near, message, history, isPractice, isStep }) => {
     const { kind, reply, code, parts } = draft;
     const problem =
         checkNames(reply) ||
@@ -145,8 +160,8 @@ const checkReply = async (draft, { used, found, near, message, history, isPracti
     const own = used.filter((ele) => ele.kind === 'exercise' && !near.includes(ele));
     const secret = showExercises([...own, ...near]);
     const [verdict, facts] = await Promise.all([
-        guardReply(shown, secret, kind === 'hint', isPractice),
-        checkFacts(shown, { used, found, code, history, isPractice })
+        checkLeak(shown, secret, { kind, message, history, isPractice, isStep }),
+        checkFacts(shown, { used, found, code, message, history, isPractice, isStep })
     ]);
     if (!verdict) {
         return askBackup(draft, shown, used, secret);

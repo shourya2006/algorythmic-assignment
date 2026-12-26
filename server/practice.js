@@ -9,17 +9,18 @@ const findStep = (asked, history) => {
     if (!asked) {
         return 'hint';
     }
-    const { wantsSolution, practice, hadHelp } = asked;
-    if (practice === 'answer') {
+    const { wantsSolution, work, does, hadHelp } = asked;
+    if (does === 'answers' && work !== 'none') {
+        return work === 'own' ? 'try' : 'step';
+    }
+    if (does === 'result' && work === 'own') {
         if (wasOffered(history)) {
             return 'show';
         }
         return hadHelp ? 'offer' : 'hint';
     }
-    if (practice === 'try') {
-        return 'try';
-    }
-    return practice === 'hint' || wantsSolution ? 'hint' : 'free';
+    const wantsHelp = work !== 'none' && ['hint', 'result'].includes(does);
+    return wantsHelp || wantsSolution ? 'hint' : 'free';
 };
 
 const makeOffer = () => ({

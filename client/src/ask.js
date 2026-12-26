@@ -9,7 +9,8 @@ const joinQuote = (text, quote) => {
 const ask = async (message, messages, quote) => {
     const history = messages.slice(-KEEP).map((ele) => ({
         who: ele.who,
-        text: ele.who === 'tutor' ? showParts(ele) : joinQuote(ele.text, ele.quote)
+        text: ele.who === 'tutor' ? showParts(ele) : joinQuote(ele.text, ele.quote),
+        used: (ele.sources || []).map((one) => one.id)
     }));
 
     try {

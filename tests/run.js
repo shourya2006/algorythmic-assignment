@@ -38,7 +38,7 @@ const runOne = async (question) => {
         }
         const seconds = Math.round((Date.now() - start) / 100) / 10;
         replies.push({ message, ...ans, seconds });
-        history.push({ who: 'student', text: message }, { who: 'tutor', text: ans.reply });
+        history.push({ who: 'student', text: message }, { who: 'tutor', text: ans.reply, used: ans.sources.map((ele) => ele.id) });
         await wait(GAP);
     }
 

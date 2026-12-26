@@ -11,6 +11,7 @@ import useLive from '../useLive';
 const KINDS = {
     answer: 'From the chapter',
     hint: 'Hint',
+    step: 'Step by step',
     missing: 'Not in this chapter',
     chat: '',
     choice: 'Your choice'
@@ -134,7 +135,7 @@ const Reply = ({ message, isNew, open, onOpen, onGrow, onPick }) => {
                 <Icon name="logo" size={24} />
             </span>
             <div className={`said ${isLive ? 'live' : ''} ${isNew ? 'fresh' : ''}`}>
-                {kind === 'hint' ? (
+                {['hint', 'step'].includes(kind) ? (
                     <Box className="note" color="var(--sun-line)" fill="var(--sun)" seed={4}>
                         {body}
                     </Box>
