@@ -1,4 +1,5 @@
 const { askAi } = require('./ai');
+const { printed } = require('./contents');
 
 const MODEL = 'gemini-decision-2';
 const URL = 'https://generativelanguage.googleapis.com/v1beta/decisions';
@@ -140,7 +141,7 @@ const guardMessage = async (message, history, exercises) => {
     history.slice(-4).forEach((ele) => {
         chat += `${ele.who}: ${ele.text}\n`;
     });
-    const input = `Exercises of the chapter:\n${exercises}\nChat before:\n${chat || 'nothing'}\n\nNew message of the student:\n${message}`;
+    const input = `Exercises of the chapter:\n${exercises}\n\nCode that is printed in the chapter, which is no exercise:\n${printed}\n\nChat before:\n${chat || 'nothing'}\n\nNew message of the student:\n${message}`;
     const scores = await askGuard(input, ABOUT_MESSAGE);
     if (!scores) {
         return askSomeoneElse(input);

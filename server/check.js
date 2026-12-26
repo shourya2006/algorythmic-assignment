@@ -4,6 +4,7 @@ const pieces = require('../chapter/pieces.json');
 const { askAi } = require('./ai');
 const { guardReply, guardFacts } = require('./guard');
 const { contents } = require('./contents');
+const { showTitle } = require('./tutor');
 
 const solutionsFile = path.join(__dirname, '..', 'chapter', 'solutions.json');
 const MOST_WORDS = 65;
@@ -145,7 +146,7 @@ const checkReply = async (draft, { used, found, near, message }) => {
     if (kind === 'chat') {
         return { problem: '' };
     }
-    const text = parts.map((ele) => `${ele.text}\n${ele.code}`.trim()).join('\n\n');
+    const text = parts.map((ele) => `${showTitle(ele)}\n${ele.code}`.trim()).join('\n\n');
     const own = used.filter((ele) => ele.kind === 'exercise' && !near.includes(ele));
     const secret = showExercises([...own, ...near]);
     const [verdict, facts] = await Promise.all([

@@ -10,13 +10,18 @@ const FREE = `${START}
 
 Do what the student asks, as long as it is about the chapter. Explain it, give an example, compare, summarise, quiz them, say it in simpler words, or show its code. Convert the code of the chapter to any programming language they want, with all its lines and the full names of its classes, methods and variables, as code that really runs in that language. The nil of the chapter exists in no other language, so use what that language has, such as None in Python, null in JavaScript, or pointers with -> and nullptr in C++. Take the facts from the chapter.
 
-The table of contents shows everything that the chapter has, also what is not in the parts. The names after "also known as" come from other books, so never say that the chapter uses them. Whenever you name a method, write the name that the chapter prints first, and then at most one other name that students know best in brackets, also when they ask only for names. That way they can find it on the page. When the student asks about a whole kind of thing, tell them about all of that kind in the chapter, each with a few words on what it does. A helper is a method that the code of another method in the chapter calls for one small step, so a method that no other method calls is never a helper. In a list of methods, first give the main ones, and then the helpers under a short heading, each with the method it helps, also when they ask only for names. When they ask about one single thing, stay with that thing.
+The table of contents shows everything that the chapter has, also what is not in the parts. The names after "also known as" come from other books, so never say that the chapter uses them. Always call a method by the name that the chapter prints, so that they can find it on the page. In a summary of several ideas or a list of methods, put one other name in brackets behind it, copied exactly from the table. In an answer about one thing, or with code, give another name only when the student used it.
+
+When the student asks about a whole kind of thing, or about the whole chapter, answer like a teacher who sums it up: in ideas, not in methods. Several methods can carry out one idea, such as the recursive and the non-recursive version of the same thing, an operation with its helpers, or all operations of one data structure. Put those together, and use as few ideas as make sense. Each idea gets a part of its own with a title: explain in two to four sentences how it works, and name its methods in that text. Put what is only a small calculation together in the last part, in one or two sentences.
+Give every method on its own, as a list, only when they ask for every method or only for names. Then put the helpers last, each with the method it helps. A helper is a method that the code of another method calls for one small step.
+When they ask about one single thing, stay with that thing.
 
 kind is "answer" for all of this. kind is "chat" for a greeting or thanks: reply in one sentence and invite a question. kind is "missing" only when the subject itself is not in the chapter. Then the reply is one part, and its text is exactly these two sentences, with the subject the student asked about in place of [subject]: "[subject] isn't in this chapter, it's all about binary trees. Try asking any other question." Write "aren't" when the subject is plural, start with a capital letter, and add nothing else. If the reply must be in another language, translate both sentences.
 
 Fields:
 - kind: answer, chat or missing
-- parts: the reply, in the order in which the student reads it. Without code it is one part. When they ask for code, every class and every method gets a part of its own, with its own explanation
+- parts: the reply, in the order in which the student reads it. An answer about one single thing is one part. An answer about several ideas has one part for each idea. When they ask for code, every class and every method gets a part of its own, with its own explanation
+  - title: the name of the idea, class or method in a few words when the reply has more than one part, or an empty text
   - text: the explanation, without code blocks. Make it as long as the question needs: short for a simple question, and complete and well ordered when they want detail. Use short paragraphs, and lists or **bold** words where they make it easier to follow. Write formulas as plain text such as n + 1, without $ signs
   - language: the programming language of the code in this part in small letters, or an empty text
   - code: only the code that this part explains, as a list with one item for each line, each with its indentation, or an empty list. Never the code of another part again
@@ -41,6 +46,7 @@ const used = { type: 'array', items: { type: 'string' } };
 const part = {
     type: 'object',
     properties: {
+        title: { type: 'string' },
         text: { type: 'string' },
         language: { type: 'string' },
         code: { type: 'array', items: { type: 'string' } }
@@ -81,12 +87,15 @@ const cleanCode = (code) => code.replace(/^\s*```[^\n]*\n|\n?```\s*$/g, '').repl
 
 const readParts = ({ parts, reply }) => {
     const ans = [];
-    (parts || [{ text: reply, language: '', code: [] }]).forEach(({ text, language, code }) => {
-        const clean = { text: text.trim(), language: language.trim().toLowerCase(), code: cleanCode(code.join('\n')) };
+    (parts || [{ title: '', text: reply, language: '', code: [] }]).forEach(({ title, text, language, code }) => {
+        const clean = { title: title.trim(), text: text.trim(), language: language.trim().toLowerCase(), code: cleanCode(code.join('\n')) };
         if (clean.text || clean.code) {
             ans.push(clean);
         }
     });
+    if (ans.length === 1) {
+        ans[0].title = '';
+    }
     return ans;
 };
 
@@ -100,6 +109,10 @@ const joinParts = (parts, key) => {
     return ans.join('\n\n');
 };
 
+const showTitle = ({ title, text }) => (title ? `**${title}**\n${text}`.trim() : text);
+
+const joinTexts = (parts) => parts.map(showTitle).filter((ele) => ele !== '').join('\n\n');
+
 const nameLanguage = (language) => {
     if (!language || language === 'other') {
         return 'Write the whole reply in the language of the new message.';
@@ -107,16 +120,20 @@ const nameLanguage = (language) => {
     return `Write the whole reply in ${language}.`;
 };
 
-const nameKnown = (known) => {
+const showScope = ({ scope, pieces, known }) => {
+    if (scope === 'chapter') {
+        return 'The student asks about the whole chapter. Go through all of its sections and leave no main idea out. If they ask only for names, or for every method, the reply is one part with a list of the methods. If not, sum up the main ideas.\n\n';
+    }
     if (known.length === 0) {
         return '';
     }
-    return `The student asks about a whole kind of thing. Start with what the chapter itself calls by that word. Go through the whole table of contents for that and leave nothing of that kind out. Then your reply must also tell about each of these, which the chapter calls by another name, and how they differ:\n${known.map(showName).join('\n')}\n\n`;
+    const own = pieces.filter((ele) => ele.kind === 'code' && !known.includes(ele));
+    return `The student asks about a whole kind of thing. Your reply needs both of these, grouped by idea:\n1. What the chapter itself calls by that word. Take from these methods the ones that fit:\n${own.map(showName).join('\n')}\n2. What the chapter calls by another name. Cover all of these, write the name that fits the question best in brackets behind each, and say how they differ from the first:\n${known.map(showName).join('\n')}\n\n`;
 };
 
-const askTutor = async ({ message, meaning, history, pieces, known = [], isHint, language, note }) => {
+const askTutor = async ({ message, meaning, history, pieces, scope, known = [], isHint, language, note }) => {
     const table = isHint ? '' : `Table of contents of the whole chapter:\n${contents}\n`;
-    let input = `Parts of the chapter:\n\n${pieces.map(showPiece).join('\n\n')}\n\n${table}Chat so far:\n${showChat(history) || 'Nothing yet.'}\nNew message from the student:\n${message}\n\nWhat they mean:\n${meaning}\n\n${isHint ? '' : nameKnown(known)}${nameLanguage(language)}`;
+    let input = `Parts of the chapter:\n\n${pieces.map(showPiece).join('\n\n')}\n\n${table}Chat so far:\n${showChat(history) || 'Nothing yet.'}\nNew message from the student:\n${message}\n\nWhat they mean:\n${meaning}\n\n${isHint ? '' : showScope({ scope, pieces, known })}${nameLanguage(language)}`;
     if (note) {
         input += `\n\nYour last reply was not sent to the student. Reason: ${note}\n${isHint ? 'Write a new hint that gives away less.' : 'Write a new answer that is right and still complete.'}`;
     }
@@ -135,11 +152,11 @@ const askTutor = async ({ message, meaning, history, pieces, known = [], isHint,
     return {
         kind: ans.data.kind,
         parts,
-        reply: joinParts(parts, 'text'),
+        reply: joinTexts(parts),
         code: joinParts(parts, 'code'),
         used: findUsed(ans.data.used, pieces),
         model: ans.model
     };
 };
 
-module.exports = { askTutor, readParts, joinParts };
+module.exports = { askTutor, readParts, joinParts, joinTexts, showTitle };

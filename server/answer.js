@@ -61,7 +61,7 @@ const showPlain = (exercises) => exercises.map((ele) => ele.text).join('\n');
 
 const answer = async ({ message, history }) => {
     const meaning = await understand(message, history);
-    const { way, pieces: found, known, exercises } = await findPieces(meaning);
+    const { way, scope, pieces: found, known, exercises } = await findPieces(meaning);
     const asked = await guardMessage(message, history, showPlain(exercises));
     let isHint = asked ? asked.wantsSolution : true;
     let pieces = found;
@@ -69,7 +69,7 @@ const answer = async ({ message, history }) => {
     let note = '';
 
     for (let i = 0; i < TRIES; i++) {
-        const draft = await askTutor({ message, meaning, history, pieces, known, isHint, language: asked && asked.language, note });
+        const draft = await askTutor({ message, meaning, history, pieces, scope, known, isHint, language: asked && asked.language, note });
         if (draft.error) {
             return { error: draft.error, steps };
         }
@@ -92,7 +92,7 @@ const answer = async ({ message, history }) => {
     }
 
     const safe = isHint ? makeSafeHint(pieces[0]) : makeSafeAnswer(pieces[0]);
-    return { ...safe, code: '', parts: [{ text: safe.reply, language: '', code: '' }], way, meaning, steps };
+    return { ...safe, code: '', parts: [{ title: '', text: safe.reply, language: '', code: '' }], way, meaning, steps };
 };
 
 module.exports = { answer };

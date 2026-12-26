@@ -40,7 +40,7 @@ const isNamed = (question, { kind, title }) => {
 };
 
 const findPieces = async (question) => {
-    const [{ way, scores }, { isKind, wide }] = await Promise.all([scoreAll(question), widen(question)]);
+    const [{ way, scores }, { scope, wide }] = await Promise.all([scoreAll(question), widen(question)]);
     const order = pieces.map((piece, i) => ({ piece, score: scores[i] }));
     order.forEach((ele) => {
         ele.isNamed = isNamed(question, ele.piece);
@@ -59,8 +59,11 @@ const findPieces = async (question) => {
     }
 
     const exercises = order.filter((ele) => ele.piece.kind === 'exercise').slice(0, MOST_EXERCISES).map((ele) => ele.piece);
-    const known = isKind ? pieces.filter((ele) => isKnownAs(ele, wide)) : [];
-    return { way, pieces: [...new Set([...addFigures(chosen), ...known])], known, exercises };
+    if (scope === 'chapter') {
+        return { way, scope, pieces: pieces.filter((ele) => ele.kind !== 'exercise'), known: [], exercises };
+    }
+    const known = scope === 'kind' ? pieces.filter((ele) => isKnownAs(ele, wide)) : [];
+    return { way, scope, pieces: [...new Set([...addFigures(chosen), ...known])], known, exercises };
 };
 
 module.exports = { findPieces };
