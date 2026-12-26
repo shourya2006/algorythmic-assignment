@@ -128,25 +128,36 @@ const askAi = (request) =>
         const errors = [];
         let next = 0;
         let running = 0;
+        let isDone = false;
         let timer = null;
 
         const finish = (ans) => {
+            isDone = true;
             clearTimeout(timer);
             res(ans);
         };
 
-        const start = async (model) => {
+        const startNext = async () => {
+            clearTimeout(timer);
+            if (next === models.length) {
+                return;
+            }
+            const model = models[next];
+            next += 1;
             running += 1;
+            timer = setTimeout(startNext, (request.patience || PATIENCE) * next);
             const ans = await askModel(model, request);
             running -= 1;
 
+            if (isDone) {
+                return;
+            }
             if (!ans.error) {
                 return finish(ans);
             }
             errors.push(ans.error);
             if (next < models.length) {
-                next += 1;
-                return start(models[next - 1]);
+                return startNext();
             }
             if (running === 0) {
                 finish({ error: errors.join(', ') });
@@ -156,15 +167,7 @@ const askAi = (request) =>
         if (models.length === 0) {
             return finish({ error: 'all models are resting' });
         }
-
-        timer = setTimeout(() => {
-            if (next < models.length) {
-                start(models.pop());
-            }
-        }, request.patience || PATIENCE);
-
-        next = 1;
-        start(models[0]);
+        startNext();
     });
 
 module.exports = { askAi, wait };
