@@ -1,4 +1,5 @@
 import { pen, Sketch } from './Sketch';
+import Circle from './Circle';
 
 const NODES = {
     7: [170, 34], 3: [88, 90], 11: [252, 90], 1: [44, 146], 5: [130, 146], 9: [212, 146], 13: [296, 146],
@@ -13,20 +14,11 @@ const Tree = () => (
             <Sketch key={i} color="var(--ink)" width={1.5} shape={pen.line(...NODES[a], ...NODES[b], { seed: i + 1, roughness: 1.2 })} />
         ))}
         <path className="walk" d={WALK} pathLength="1" />
-        {Object.keys(NODES).map((name, i) => {
-            const [x, y] = NODES[name];
-            const isLast = name === '?';
-            return (
-                <g key={name} className={isLast ? 'last' : ''}>
-                    <Sketch
-                        color={isLast ? 'var(--green)' : 'var(--ink)'}
-                        width={1.6}
-                        shape={pen.circle(x, y, isLast ? 40 : 32, { seed: i + 20, roughness: 0.9, fill: 'white', fillStyle: 'solid', strokeLineDash: isLast ? [5, 5] : undefined })}
-                    />
-                    <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central">{name}</text>
-                </g>
-            );
-        })}
+        {Object.keys(NODES).map((name, i) => (
+            <g key={name} className={name === '?' ? 'last' : ''}>
+                <Circle x={NODES[name][0]} y={NODES[name][1]} size={name === '?' ? 40 : 32} label={name} seed={i + 20} />
+            </g>
+        ))}
     </svg>
 );
 

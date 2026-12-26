@@ -32,4 +32,4 @@ const splitWords = (text) => {
     return words;
 };
 
-module.exports = { splitWords, cutEnd, common };
+module.exports = { splitWords };

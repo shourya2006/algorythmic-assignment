@@ -6,12 +6,7 @@ import { readChats, removeChat } from '../chats';
 const showTime = (time) => new Date(time).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 const countQuestions = (messages) => {
-    let count = 0;
-    messages.forEach((ele) => {
-        if (ele.who === 'student') {
-            count += 1;
-        }
-    });
+    const count = messages.filter((ele) => ele.who === 'student').length;
     return count === 1 ? '1 question' : `${count} questions`;
 };
 

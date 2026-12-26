@@ -1,4 +1,5 @@
 const { askAi } = require('./ai');
+const { text, form } = require('./form');
 
 const SYSTEM = `You read a chat between a student and a tutor about the book chapter "Binary Trees". Work out what the student means with the newest message.
 
@@ -6,29 +7,13 @@ Write it as one question or wish that can be understood without the chat. Look a
 If the message starts something new, or can already be understood alone, give it back without changes.
 Never answer it, never add facts, and never leave out that the student wants a solution.`;
 
-const schema = {
-    type: 'object',
-    properties: {
-        meaning: { type: 'string' }
-    }
-};
+const schema = form({ meaning: text });
 
-const showChat = (history) => {
-    let ans = '';
-    history.forEach(({ who, text }) => {
-        ans += `${who === 'student' ? 'Student' : 'Tutor'}: ${text}\n`;
-    });
-    return ans;
-};
+const showChat = (history) => history.map((ele) => `${ele.who === 'student' ? 'Student' : 'Tutor'}: ${ele.text}\n`).join('');
 
 const joinStudent = (message, history) => {
-    let ans = '';
-    history.forEach(({ who, text }) => {
-        if (who === 'student') {
-            ans += `${text}\n`;
-        }
-    });
-    return ans + message;
+    const own = history.filter((ele) => ele.who === 'student').map((ele) => ele.text);
+    return [...own, message].join('\n');
 };
 
 const understand = async (message, history) => {
@@ -48,4 +33,4 @@ const understand = async (message, history) => {
     return ans.error ? joinStudent(message, history) : ans.data.meaning.replace(/\s+/g, ' ').trim();
 };
 
-module.exports = { understand, showChat, joinStudent };
+module.exports = { understand, showChat };

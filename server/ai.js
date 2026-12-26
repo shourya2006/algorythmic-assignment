@@ -5,20 +5,6 @@ const PATIENCE = 5000;
 
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 
-const closeObjects = (schema) => {
-    if (schema.type === 'array') {
-        return { ...schema, items: closeObjects(schema.items) };
-    }
-    if (schema.type !== 'object') {
-        return schema;
-    }
-    const properties = {};
-    Object.keys(schema.properties).forEach((key) => {
-        properties[key] = closeObjects(schema.properties[key]);
-    });
-    return { ...schema, properties, required: Object.keys(properties), additionalProperties: false };
-};
-
 const gemini = {
     url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
     headers: (key) => ({ 'x-goog-api-key': key }),
@@ -35,24 +21,13 @@ const gemini = {
             generation_config: { max_output_tokens: tokens + 4000, thinking_level: 'low' }
         };
         if (schema) {
-            body.response_format = { type: 'text', mime_type: 'application/json', schema: closeObjects(schema) };
+            body.response_format = { type: 'text', mime_type: 'application/json', schema };
         }
         return body;
     },
     readText: ({ output_text: text, steps = [] }) => {
-        if (text) {
-            return text;
-        }
-        let ans = '';
-        steps.forEach((step) => {
-            if (step.type !== 'model_output') {
-                return;
-            }
-            (step.content || []).forEach((ele) => {
-                ans += ele.text || '';
-            });
-        });
-        return ans;
+        const output = steps.filter((ele) => ele.type === 'model_output').flatMap((ele) => ele.content || []);
+        return text || output.map((ele) => ele.text || '').join('');
     }
 };
 
@@ -71,7 +46,7 @@ const groq = {
             body.reasoning_effort = 'none';
         }
         if (schema) {
-            body.response_format = { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema: closeObjects(schema) } };
+            body.response_format = { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } };
         }
         return body;
     },
@@ -188,10 +163,4 @@ const askAi = (request) => new Promise((res) => {
     start(models[0]);
 });
 
-const askWith = (model, request) => {
-    const isGemini = model.startsWith('gemini');
-    const key = isGemini ? process.env.GEMINI_KEY : process.env.GROQ_KEY;
-    return askModel({ service: isGemini ? gemini : groq, key, model }, request);
-};
-
-module.exports = { askAi, askWith, wait };
+module.exports = { askAi, wait };

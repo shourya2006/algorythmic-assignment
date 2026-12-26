@@ -1,4 +1,5 @@
 const { askAi } = require('../server/ai');
+const { text, listOf, form } = require('../server/form');
 
 const MOST = 6;
 
@@ -6,21 +7,7 @@ const SYSTEM = `You get every piece of code of a book chapter about binary trees
 
 For each piece, write the names under which other books, courses and teachers know the algorithm or the idea in it: the full name, the short form and other common names. If the piece is one case of a bigger family of algorithms, write the name of the family too. Write only names that are really used and that fit what this code does. If it has no other name, give an empty list. At most ${MOST} names for each piece.`;
 
-const schema = {
-    type: 'object',
-    properties: {
-        pieces: {
-            type: 'array',
-            items: {
-                type: 'object',
-                properties: {
-                    id: { type: 'string' },
-                    names: { type: 'array', items: { type: 'string' } }
-                }
-            }
-        }
-    }
-};
+const schema = form({ pieces: listOf(form({ id: text, names: listOf(text) })) });
 
 const showCode = ({ id, title, lead, text }) => `[${id}] ${title}\n${lead || ''}\n${text}`;
 

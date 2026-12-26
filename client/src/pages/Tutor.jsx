@@ -16,13 +16,8 @@ const LONGEST = 1000;
 const NEAR = 160;
 
 const findLast = (messages) => {
-    for (let i = messages.length - 1; i >= 0; i--) {
-        const { sources } = messages[i];
-        if (sources && sources.length > 0) {
-            return sources[0];
-        }
-    }
-    return null;
+    const last = messages.findLast((ele) => ele.sources && ele.sources.length > 0);
+    return last ? last.sources[0] : null;
 };
 
 const Tutor = ({ id, first, onFirst }) => {
@@ -85,7 +80,6 @@ const Tutor = ({ id, first, onFirst }) => {
             setOpen(sources[0]);
         }
     };
-
 
     const showEnd = () => {
         if (end.current) {

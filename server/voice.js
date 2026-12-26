@@ -45,29 +45,20 @@ const askGemini = async (audio, type) => {
     if (text) {
         return text.trim();
     }
-    let ans = '';
-    steps.forEach((step) => {
-        (step.content || []).forEach((ele) => {
-            ans += ele.text || '';
-        });
-    });
-    return ans.trim();
+    return steps.flatMap((ele) => ele.content || []).map((ele) => ele.text || '').join('').trim();
 };
 
 const listen = async (audio, type) => {
     const { GROQ_KEY, GEMINI_KEY } = process.env;
+    const services = [
+        { key: GROQ_KEY, ask: askWhisper, by: 'whisper' },
+        { key: GEMINI_KEY, ask: askGemini, by: 'gemini' }
+    ].filter((ele) => ele.key);
     const errors = [];
 
-    if (GROQ_KEY) {
+    for (const { ask, by } of services) {
         try {
-            return { text: await askWhisper(audio, type), by: 'whisper' };
-        } catch (err) {
-            errors.push(err.message);
-        }
-    }
-    if (GEMINI_KEY) {
-        try {
-            return { text: await askGemini(audio, type), by: 'gemini' };
+            return { text: await ask(audio, type), by };
         } catch (err) {
             errors.push(err.message);
         }

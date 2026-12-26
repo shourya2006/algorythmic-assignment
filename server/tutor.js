@@ -2,6 +2,7 @@ const { askAi } = require('./ai');
 const { showChat } = require('./understand');
 const { contents, showName, findUsed } = require('./contents');
 const { readTree } = require('./tree');
+const { text, yesNo, oneOf, listOf, form } = require('./form');
 
 const START = `You are a friendly tutor for one book chapter, "Binary Trees". You get parts of the chapter, the chat so far and the student's new message. Use simple words. The student does not know how you work, so never mention parts, pieces or what you were given. If you must name your source, call it "the chapter", but a node is in the tree and not in the chapter. Write no page numbers, because the student sees the page beside your reply.
 
@@ -51,115 +52,50 @@ Fields:
 - reply: at most three short sentences, 50 words in total, with a question at the end
 - used: the ids of the parts that your reply is based on`;
 
-const used = { type: 'array', items: { type: 'string' } };
+const used = listOf(text);
+const node = form({ id: text, label: text, parent: text, side: oneOf('left', 'right', 'none') });
+const tree = form({ isSearchTree: yesNo, nodes: listOf(node) });
+const part = form({ title: text, text, tree, language: text, code: listOf(text) });
 
-const node = {
-    type: 'object',
-    properties: {
-        id: { type: 'string' },
-        label: { type: 'string' },
-        parent: { type: 'string' },
-        side: { type: 'string', enum: ['left', 'right', 'none'] }
-    }
-};
+const freeSchema = form({ work: text, kind: oneOf('answer', 'chat', 'missing'), parts: listOf(part), used });
+const hintSchema = form({ kind: oneOf('hint'), reply: text, used });
 
-const tree = {
-    type: 'object',
-    properties: {
-        isSearchTree: { type: 'boolean' },
-        nodes: { type: 'array', items: node }
-    }
-};
-
-const part = {
-    type: 'object',
-    properties: {
-        title: { type: 'string' },
-        text: { type: 'string' },
-        tree,
-        language: { type: 'string' },
-        code: { type: 'array', items: { type: 'string' } }
-    }
-};
-
-const freeSchema = {
-    type: 'object',
-    properties: {
-        work: { type: 'string' },
-        kind: { type: 'string', enum: ['answer', 'chat', 'missing'] },
-        parts: { type: 'array', items: part },
-        used
-    }
-};
-
-const hintSchema = {
-    type: 'object',
-    properties: {
-        kind: { type: 'string', enum: ['hint'] },
-        reply: { type: 'string' },
-        used
-    }
-};
-
-const showPiece = ({ id, kind, title, section, caption, facts, text }) => {
-    const lines = [`[${id}] ${kind}: ${title} (section ${section})`];
-    if (caption) {
-        lines.push(caption);
-    }
-    lines.push(text);
-    if (facts) {
-        lines.push(`Exact links: ${facts}`);
-    }
-    return lines.join('\n');
+const showPiece = ({ id, kind, title, section, caption, facts, text: own }) => {
+    const lines = [`[${id}] ${kind}: ${title} (section ${section})`, caption, own, facts && `Exact links: ${facts}`];
+    return lines.filter(Boolean).join('\n');
 };
 
 const cleanCode = (code) => code.replace(/^\s*```[^\n]*\n|\n?```\s*$/g, '').replace(/^\n+/, '').trimEnd();
 
 const readParts = ({ parts, reply }) => {
-    const ans = [];
-    (parts || [{ title: '', text: reply, language: '', code: [] }]).forEach(({ title, text, tree: drawn, language, code }) => {
-        const clean = { title: title.trim(), text: text.trim(), tree: readTree(drawn), language: language.trim().toLowerCase(), code: cleanCode(code.join('\n')) };
-        if (clean.text || clean.code || clean.tree) {
-            ans.push(clean);
-        }
-    });
+    const all = (parts || [{ title: '', text: reply, language: '', code: [] }]).map((ele) => ({
+        title: ele.title.trim(),
+        text: ele.text.trim(),
+        tree: readTree(ele.tree),
+        language: ele.language.trim().toLowerCase(),
+        code: cleanCode(ele.code.join('\n'))
+    }));
+    const ans = all.filter((ele) => ele.text || ele.code || ele.tree);
     if (ans.length === 1) {
         ans[0].title = '';
     }
     return ans;
 };
 
-const joinParts = (parts, key) => {
-    const ans = [];
-    parts.forEach((ele) => {
-        if (ele[key]) {
-            ans.push(ele[key]);
-        }
-    });
-    return ans.join('\n\n');
-};
+const joinParts = (parts, key) => parts.map((ele) => ele[key]).filter(Boolean).join('\n\n');
 
-const showTitle = ({ title, text, tree: drawn }) => {
-    const lines = [title ? `**${title}**` : '', text, drawn ? drawn.words : ''];
-    return lines.filter((ele) => ele !== '').join('\n');
-};
+const showTitle = (ele) => [ele.title && `**${ele.title}**`, ele.text, ele.tree && ele.tree.words].filter(Boolean).join('\n');
 
-const joinTexts = (parts) => parts.map(showTitle).filter((ele) => ele !== '').join('\n\n');
+const joinTexts = (parts) => parts.map(showTitle).filter(Boolean).join('\n\n');
 
-const dropOld = (parts, history) => {
-    parts.forEach((ele) => {
-        if (ele.tree && history.some((one) => one.text.includes(ele.tree.words))) {
-            ele.tree = null;
-        }
-    });
-    return parts;
-};
+const dropOld = (parts, history) => parts.map((ele) => {
+    const isOld = ele.tree && history.some((one) => one.text.includes(ele.tree.words));
+    return isOld ? { ...ele, tree: null } : ele;
+});
 
 const nameLanguage = (language) => {
-    if (!language || language === 'other') {
-        return 'Write the whole reply in the language of the new message.';
-    }
-    return `Write the whole reply in ${language}.`;
+    const isKnown = language && language !== 'other';
+    return `Write the whole reply in ${isKnown ? language : 'the language of the new message'}.`;
 };
 
 const showScope = ({ scope, pieces, known }) => {

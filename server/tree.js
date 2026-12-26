@@ -20,20 +20,11 @@ const readTree = (tree) => {
 const findChild = (nodes, id, side) => nodes.find((ele) => ele.parent === id && ele.side === side);
 
 const readLinks = (nodes) => {
-    const lines = [];
-    nodes.forEach((ele) => {
-        const children = [];
-        ['left', 'right'].forEach((side) => {
-            const child = findChild(nodes, ele.id, side);
-            if (child) {
-                children.push(`${side} child ${child.label}`);
-            }
-        });
-        if (children.length > 0) {
-            lines.push(`${ele.label} has ${children.join(' and ')}`);
-        }
+    const lines = nodes.map((ele) => {
+        const children = ['left', 'right'].map((side) => ({ side, child: findChild(nodes, ele.id, side) })).filter(({ child }) => child);
+        return children.length > 0 ? `${ele.label} has ${children.map(({ side, child }) => `${side} child ${child.label}`).join(' and ')}` : '';
     });
-    return lines;
+    return lines.filter((ele) => ele !== '');
 };
 
 const showTree = (nodes) => {

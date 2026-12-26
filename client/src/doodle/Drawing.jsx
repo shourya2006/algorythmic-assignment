@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { pen, Sketch } from './Sketch';
+import Circle from './Circle';
 
 const WIDE = 46;
 const DEEP = 64;
@@ -40,20 +41,11 @@ const Drawing = ({ tree }) => {
                         <Sketch color="var(--ink)" width={1.5} shape={pen.line(places[parent].x, places[parent].y, places[id].x, places[id].y, { seed: i + 1, roughness: 1.1 })} />
                     </g>
                 ))}
-                {nodes.map(({ id, label }, i) => {
-                    const { x, y } = places[id];
-                    const isGap = label === '?';
-                    return (
-                        <g key={id} className={isGap ? 'gap' : ''} style={{ animationDelay: `${i * 90}ms` }}>
-                            <Sketch
-                                color={isGap ? 'var(--green)' : 'var(--ink)'}
-                                width={1.6}
-                                shape={pen.circle(x, y, SIZE, { seed: i + 20, roughness: 0.9, fill: 'white', fillStyle: 'solid' })}
-                            />
-                            <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central">{label}</text>
-                        </g>
-                    );
-                })}
+                {nodes.map(({ id, label }, i) => (
+                    <g key={id} className={label === '?' ? 'gap' : ''} style={{ animationDelay: `${i * 90}ms` }}>
+                        <Circle {...places[id]} size={SIZE} label={label} seed={i + 20} />
+                    </g>
+                ))}
             </svg>
             <figcaption>A new tree, not from the book</figcaption>
         </figure>

@@ -18,13 +18,9 @@ const cutText = (text, count) => {
     return closeMarks(words.replace(/(^|\n)\s*([-*#]+|\d+\.)$/, ''));
 };
 
-const countLetters = (parts) => {
-    let sum = 0;
-    parts.forEach(({ title = '', text, tree, code }) => {
-        sum += title.length + text.length + (tree ? DRAWING : 0) + code.length;
-    });
-    return sum;
-};
+const countLetters = (parts) => parts.reduce((sum, { title = '', text, tree, code }) => {
+    return sum + title.length + text.length + (tree ? DRAWING : 0) + code.length;
+}, 0);
 
 const cutParts = (parts, count) => {
     const ans = [];

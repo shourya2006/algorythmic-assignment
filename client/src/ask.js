@@ -7,10 +7,10 @@ const joinQuote = (text, quote) => {
 };
 
 const ask = async (message, messages, quote) => {
-    const history = [];
-    messages.slice(-KEEP).forEach((ele) => {
-        history.push({ who: ele.who, text: ele.who === 'tutor' ? showParts(ele) : joinQuote(ele.text, ele.quote) });
-    });
+    const history = messages.slice(-KEEP).map((ele) => ({
+        who: ele.who,
+        text: ele.who === 'tutor' ? showParts(ele) : joinQuote(ele.text, ele.quote)
+    }));
 
     try {
         const res = await fetch('/api/ask', {

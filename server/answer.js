@@ -46,19 +46,20 @@ const makeSources = (used) => {
     return ans;
 };
 
-const makeSafeAnswer = (piece) => ({
-    kind: 'answer',
-    reply: `I am not sure enough to explain this in my own words. ${piece.kind === 'text' ? 'This part of the chapter' : piece.title} has what you are looking for, so read it there and ask me about anything that is unclear.`,
-    sources: [toSource(piece)],
-    isSafe: true
-});
-
-const makeSafeHint = (piece) => ({
-    kind: 'hint',
-    reply: `I can't give that one away, but I can show you where to start. Look at ${piece.kind === 'text' ? 'this part of the chapter' : piece.title}. What is the first thing you notice there that could help you?`,
-    sources: [toSource(piece)],
-    isSafe: true
-});
+const makeSafe = (piece, isHint) => {
+    const isText = piece.kind === 'text';
+    const reply = isHint
+        ? `I can't give that one away, but I can show you where to start. Look at ${isText ? 'this part of the chapter' : piece.title}. What is the first thing you notice there that could help you?`
+        : `I am not sure enough to explain this in my own words. ${isText ? 'This part of the chapter' : piece.title} has what you are looking for, so read it there and ask me about anything that is unclear.`;
+    return {
+        kind: isHint ? 'hint' : 'answer',
+        reply,
+        sources: [toSource(piece)],
+        isSafe: true,
+        code: '',
+        parts: [{ title: '', text: reply, language: '', code: '' }]
+    };
+};
 
 const putNamedFirst = ({ used, reply }) => {
     const names = reply.match(/Figure \d+\.\d+/g) || [];
@@ -88,26 +89,26 @@ const answer = async ({ message, history }) => {
         if (draft.error) {
             return { error: draft.error, steps };
         }
+        const { kind, reply, code, parts } = draft;
         const used = putNamedFirst(draft);
         pieces = [...new Set([...pieces, ...used])];
-        const needsPiece = ['answer', 'hint'].includes(draft.kind) && used.length === 0;
+        const needsPiece = ['answer', 'hint'].includes(kind) && used.length === 0;
         const shown = needsPiece ? [pieces[0]] : used;
         const { problem, isLeak, model, error } = await checkReply(draft, { used: shown, found: pieces, near: exercises, message, history, isPractice });
-        steps.push({ kind: draft.kind, reply: draft.reply, code: draft.code, tutor: draft.model, guard: model || '', problem });
+        steps.push({ kind, reply, code, tutor: draft.model, guard: model || '', problem });
 
         if (error) {
             return { error, steps };
         }
         if (!problem) {
-            const sources = draft.kind === 'missing' ? [] : makeSources(shown);
-            return { kind: draft.kind, reply: draft.reply, code: draft.code, parts: draft.parts, sources, isSafe: false, way, meaning, steps };
+            const sources = kind === 'missing' ? [] : makeSources(shown);
+            return { kind, reply, code, parts, sources, isSafe: false, way, meaning, steps };
         }
         isHint = isHint || Boolean(isLeak);
-        note = `${problem}\nIt was: ${draft.reply}\n${draft.code}`;
+        note = `${problem}\nIt was: ${reply}\n${code}`;
     }
 
-    const safe = isHint ? makeSafeHint(pieces[0]) : makeSafeAnswer(pieces[0]);
-    return { ...safe, code: '', parts: [{ title: '', text: safe.reply, language: '', code: '' }], way, meaning, steps };
+    return { ...makeSafe(pieces[0], isHint), way, meaning, steps };
 };
 
 module.exports = { answer };

@@ -10,22 +10,13 @@ const showName = (piece) => {
 const makeContents = (list) => {
     const sections = new Map();
     list.forEach((ele) => {
-        if (!sections.has(ele.section)) {
-            sections.set(ele.section, { id: ele.id, names: [] });
-        }
+        const lines = sections.get(ele.section) || [`[${ele.id}] ${ele.section}`];
         if (ele.kind !== 'text') {
-            sections.get(ele.section).names.push(showName(ele));
+            lines.push(`  ${showName(ele)}`);
         }
+        sections.set(ele.section, lines);
     });
-
-    let ans = '';
-    sections.forEach(({ id, names }, section) => {
-        ans += `[${id}] ${section}\n`;
-        names.forEach((name) => {
-            ans += `  ${name}\n`;
-        });
-    });
-    return ans;
+    return `${[...sections.values()].flat().join('\n')}\n`;
 };
 
 const findUsed = (ids, found) => {

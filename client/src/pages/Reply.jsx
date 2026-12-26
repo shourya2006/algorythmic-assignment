@@ -85,10 +85,11 @@ const showPart = ({ title, text, tree, language, code }, i, isLive) => (
 
 const namePages = ({ boxes }) => {
     const pages = [...new Set(boxes.map((ele) => ele.page))];
+    const last = pages[pages.length - 1];
     if (pages.length === 1) {
-        return `Page ${pages[0]}`;
+        return `Page ${last}`;
     }
-    return pages.length === 2 ? `Pages ${pages[0]} and ${pages[1]}` : `Pages ${pages[0]} to ${pages[pages.length - 1]}`;
+    return `Pages ${pages[0]} ${pages.length === 2 ? 'and' : 'to'} ${last}`;
 };
 
 const Reply = ({ message, isNew, open, onOpen, onGrow, onPick }) => {

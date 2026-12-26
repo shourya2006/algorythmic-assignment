@@ -18,17 +18,9 @@ const scoreAll = async (question) => {
 };
 
 const addFigures = (chosen) => {
-    const ans = [...chosen];
-    chosen.slice(0, 2).forEach((piece) => {
-        const names = piece.text.match(/Figure \d+\.\d+/g) || [];
-        names.forEach((name) => {
-            const figure = pieces.find((ele) => ele.title === name);
-            if (figure && !ans.includes(figure)) {
-                ans.push(figure);
-            }
-        });
-    });
-    return ans;
+    const names = chosen.slice(0, 2).flatMap((ele) => ele.text.match(/Figure \d+\.\d+/g) || []);
+    const figures = names.map((name) => pieces.find((ele) => ele.title === name)).filter(Boolean);
+    return [...new Set([...chosen, ...figures])];
 };
 
 const isNamed = (question, { kind, title }) => {
@@ -41,10 +33,7 @@ const isNamed = (question, { kind, title }) => {
 
 const findPieces = async (question) => {
     const [{ way, scores }, { scope, wide }] = await Promise.all([scoreAll(question), widen(question)]);
-    const order = pieces.map((piece, i) => ({ piece, score: scores[i] }));
-    order.forEach((ele) => {
-        ele.isNamed = isNamed(question, ele.piece);
-    });
+    const order = pieces.map((piece, i) => ({ piece, score: scores[i], isNamed: isNamed(question, piece) }));
     order.sort((a, b) => Number(b.isNamed) - Number(a.isNamed) || b.score - a.score);
 
     const chosen = [];

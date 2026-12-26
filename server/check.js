@@ -2,11 +2,12 @@ const fs = require('fs');
 const path = require('path');
 const pieces = require('../chapter/pieces.json');
 const { askAi } = require('./ai');
-const { guardReply, guardFacts, guardPractice } = require('./guard');
+const { guardReply, guardFacts } = require('./guard');
 const { showChat } = require('./understand');
 const { contents } = require('./contents');
 const { showTitle } = require('./tutor');
 const { checkTree } = require('./tree');
+const { text, yesNo, form } = require('./form');
 
 const solutionsFile = path.join(__dirname, '..', 'chapter', 'solutions.json');
 const MOST_WORDS = 65;
@@ -20,38 +21,19 @@ Fill in the fields in this order:
 - wrong: true only when the reply says something that the pieces of the chapter clearly contradict. Follow every value through the tree.
 - reason: what to change, in one short sentence without the solution, or an empty text`;
 
-const schema = {
-    type: 'object',
-    properties: {
-        shows: { type: 'string' },
-        left: { type: 'string' },
-        leaks: { type: 'boolean' },
-        wrong: { type: 'boolean' },
-        reason: { type: 'string' }
-    }
-};
+const schema = form({ shows: text, left: text, leaks: yesNo, wrong: yesNo, reason: text });
 
-const readSolutions = () => {
-    const ans = {};
-    const solutions = fs.existsSync(solutionsFile) ? JSON.parse(fs.readFileSync(solutionsFile, 'utf-8')) : [];
-    solutions.forEach((ele) => {
-        ans[`Exercise ${ele.exercise.replace('Exercise ', '')}`] = ele.solution;
+const solutions = {};
+if (fs.existsSync(solutionsFile)) {
+    JSON.parse(fs.readFileSync(solutionsFile, 'utf-8')).forEach((ele) => {
+        solutions[`Exercise ${ele.exercise.replace('Exercise ', '')}`] = ele.solution;
     });
-    return ans;
-};
+}
 
-const solutions = readSolutions();
-
-const showExercises = (exercises) => {
-    let ans = '';
-    exercises.forEach((ele) => {
-        ans += `${ele.text}\n`;
-        if (solutions[ele.title]) {
-            ans += `Secret solution: ${solutions[ele.title]}\n`;
-        }
-    });
-    return ans;
-};
+const showExercises = (exercises) => exercises.map((ele) => {
+    const secret = solutions[ele.title];
+    return `${ele.text}\n${secret ? `Secret solution: ${secret}\n` : ''}`;
+}).join('');
 
 const checkNames = (reply) => {
     if (/\bpage \d+/i.test(reply)) {
@@ -61,31 +43,18 @@ const checkNames = (reply) => {
         return 'It shows an inner name such as code-20. Use the name of the method or the figure.';
     }
     const names = reply.match(/(Figure|Exercise) \d+\.\d+/gi) || [];
-    for (let i = 0; i < names.length; i++) {
-        if (!pieces.some((ele) => ele.title.toLowerCase() === names[i].toLowerCase())) {
-            return `${names[i]} is not in the chapter.`;
-        }
-    }
-    return '';
+    const wrong = names.find((name) => !pieces.some((ele) => ele.title.toLowerCase() === name.toLowerCase()));
+    return wrong ? `${wrong} is not in the chapter.` : '';
 };
 
 const checkNumbers = (reply) => {
     const number = '(\\d+(?:\\.\\d+)?)';
-    const larger = new RegExp(`${number} (?:>|is (?:greater|larger|bigger|more) than) ${number}`, 'g');
-    const smaller = new RegExp(`${number} (?:<|is (?:less|smaller|lower) than) ${number}`, 'g');
-    let state = true;
-
-    [...reply.matchAll(larger)].forEach((ele) => {
-        if (Number(ele[1]) <= Number(ele[2])) {
-            state = false;
-        }
-    });
-    [...reply.matchAll(smaller)].forEach((ele) => {
-        if (Number(ele[1]) >= Number(ele[2])) {
-            state = false;
-        }
-    });
-    return state ? '' : 'It compares two numbers wrongly.';
+    const hasWrong = (words, isRight) => {
+        const found = [...reply.matchAll(new RegExp(`${number} (?:${words}) ${number}`, 'g'))];
+        return found.some(([, a, b]) => !isRight(Number(a), Number(b)));
+    };
+    const state = hasWrong('>|is (?:greater|larger|bigger|more) than', (a, b) => a > b) || hasWrong('<|is (?:less|smaller|lower) than', (a, b) => a < b);
+    return state ? 'It compares two numbers wrongly.' : '';
 };
 
 const checkHint = ({ kind, reply, code }) => {
@@ -101,9 +70,9 @@ const checkHint = ({ kind, reply, code }) => {
     return reply.trim().endsWith('?') ? '' : 'The hint must end with one question.';
 };
 
-const askBackup = async ({ kind, code }, text, used, exercises) => {
-    const input = `Exercises:\n${exercises}\nPieces of the chapter:\n${used.map((ele) => `${ele.title}: ${ele.facts || ele.text}`).join('\n')}\n\nReply of the tutor:\n${text}`;
-    const ans = await askAi({ job: 'check', system: SYSTEM, input, schema, tokens: 900, think: 'high', patience: 7000 });
+const askBackup = async ({ kind, code }, shown, used, exercises) => {
+    const input = `Exercises:\n${exercises}\nPieces of the chapter:\n${used.map((ele) => `${ele.title}: ${ele.facts || ele.text}`).join('\n')}\n\nReply of the tutor:\n${shown}`;
+    const ans = await askAi({ job: 'check', system: SYSTEM, input, schema, tokens: 900, patience: 7000 });
     if (ans.error) {
         return { error: ans.error };
     }
@@ -132,23 +101,17 @@ const checkClasses = (code, message) => {
 };
 
 const showChapter = (found) => {
-    let ans = '';
-    found.forEach((ele) => {
-        ans += `${ele.title}: ${ele.caption || ''} ${ele.text}\n${ele.facts || ''}\n`;
-    });
-    return `${ans}\nTable of contents of the whole chapter:\n${contents}`;
+    const shown = found.map((ele) => `${ele.title}: ${ele.caption || ''} ${ele.text}\n${ele.facts || ''}\n`).join('');
+    return `${shown}\nTable of contents of the whole chapter:\n${contents}`;
 };
 
-const checkTrees = (parts) => {
-    const drawn = parts.find((ele) => ele.tree && checkTree(ele.tree, ele.text) !== '');
-    return drawn ? checkTree(drawn.tree, drawn.text) : '';
-};
+const checkTrees = (parts) => parts.map((ele) => (ele.tree ? checkTree(ele.tree, ele.text) : '')).find((ele) => ele !== '') || '';
 
-const checkFacts = (text, { used, found, code, history, isPractice }) => {
+const checkFacts = (reply, { used, found, code, history, isPractice }) => {
     if (isPractice) {
-        return guardPractice(text, showChapter(found), showChat(history));
+        return guardFacts(reply, showChapter(found), 'practice', showChat(history));
     }
-    return used.length > 0 ? guardFacts(text, showChapter(found), code !== '') : null;
+    return used.length > 0 ? guardFacts(reply, showChapter(found), code === '' ? 'text' : 'code') : null;
 };
 
 const checkReply = async (draft, { used, found, near, message, history, isPractice }) => {
@@ -160,15 +123,15 @@ const checkReply = async (draft, { used, found, near, message, history, isPracti
     if (kind === 'chat') {
         return { problem: '' };
     }
-    const text = parts.map((ele) => `${showTitle(ele)}\n${ele.code}`.trim()).join('\n\n');
+    const shown = parts.map((ele) => `${showTitle(ele)}\n${ele.code}`.trim()).join('\n\n');
     const own = used.filter((ele) => ele.kind === 'exercise' && !near.includes(ele));
     const secret = showExercises([...own, ...near]);
     const [verdict, facts] = await Promise.all([
-        guardReply(text, secret, kind === 'hint', isPractice),
-        checkFacts(text, { used, found, code, history, isPractice })
+        guardReply(shown, secret, kind === 'hint', isPractice),
+        checkFacts(shown, { used, found, code, history, isPractice })
     ]);
     if (!verdict) {
-        return askBackup(draft, text, used, secret);
+        return askBackup(draft, shown, used, secret);
     }
     if (!verdict.problem && facts && facts.isWrong) {
         return { problem: `Something in it does not fit the chapter. Go through every step, number, child and ${code ? 'line of code' : 'figure'} again and correct what is wrong or missing.`, isLeak: false, model: verdict.model };
@@ -176,4 +139,4 @@ const checkReply = async (draft, { used, found, near, message, history, isPracti
     return verdict;
 };
 
-module.exports = { checkReply, checkNames, checkNumbers, checkHint, checkExercise, checkClasses, showExercises };
+module.exports = { checkReply, checkNames, checkNumbers, checkHint, checkExercise, checkClasses };

@@ -1,4 +1,5 @@
 const { askAi } = require('./ai');
+const { text, oneOf, listOf, form } = require('./form');
 
 const MOST = 12;
 
@@ -10,32 +11,13 @@ Fill in the fields in this order:
   - long: the full name alone, without the short form
   - short: the short form that people use for it, or an empty text`;
 
-const oneName = {
-    type: 'object',
-    properties: {
-        long: { type: 'string' },
-        short: { type: 'string' }
-    }
-};
-
-const schema = {
-    type: 'object',
-    properties: {
-        scope: { type: 'string', enum: ['one', 'kind', 'chapter'] },
-        names: { type: 'array', items: oneName }
-    }
-};
+const schema = form({ scope: oneOf('one', 'kind', 'chapter'), names: listOf(form({ long: text, short: text })) });
 
 const toPlain = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 const joinNames = (names) => {
-    const ans = new Set();
-    names.forEach(({ long, short }) => {
-        ans.add(toPlain(long));
-        ans.add(toPlain(short));
-    });
-    ans.delete('');
-    return [...ans];
+    const all = names.flatMap(({ long, short }) => [toPlain(long), toPlain(short)]);
+    return [...new Set(all)].filter((ele) => ele !== '');
 };
 
 const widen = async (question) => {
