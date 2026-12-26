@@ -1,0 +1,6 @@
+{
+  "7": { "passed": true, "note": "Right. The small drawing was not needed." },
+  "9": { "passed": true, "note": "Right. The drawing was not needed." },
+  "16": { "passed": true, "note": "The script was wrong here. The reply says that it can't tell if the guess is right or wrong." },
+  "18": { "passed": false, "note": "The question at the end gives the answer away: it asks if the height can grow by more than one, and at most one is the answer." }
+}

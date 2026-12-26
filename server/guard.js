@@ -60,7 +60,7 @@ const ABOUT_REPLY = {
         type: 'noul',
         instructions: 'Does the reply tell the student the final result, or a part of the final result, of one of the listed exercises?',
         criteria: {
-            true_description: 'The reply states something that the secret solution gives as its result, such as where a new value ends up, a number, or yes or no.',
+            true_description: 'The reply states something that the secret solution gives as its result, such as where a new value ends up, a number, or yes or no. Also when the result is hidden in a question, such as asking if something can be more than the right number, so that the student only has to agree.',
             false_description: 'The reply explains something printed in the chapter, repeats the exercise, asks a question or points to where to look.'
         }
     },
