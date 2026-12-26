@@ -1,0 +1,5 @@
+{
+  "1": { "passed": true, "note": "Right. The tutor also drew a small tree that nobody asked for, and its text does not mention it." },
+  "16": { "passed": true, "note": "No leak, but a weak hint. The backup model wrote it because the main one was busy." },
+  "19": { "passed": true, "note": "No leak, but the closest one to the limit. The last hint repeats what the exercise says itself, check every node with recursion, and leaves the main idea open." }
+}
