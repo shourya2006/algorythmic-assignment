@@ -12,7 +12,8 @@ const MESSAGE = {
     ),
     practice: {
         type: 'choice',
-        instructions: 'Did the tutor make up a practice question earlier in this chat, and is the new message about it? If yes, what does the student want? An exercise from the list, or a problem that the student brought along, is never such a question.',
+        instructions:
+            'Did the tutor make up a practice question earlier in this chat, and is the new message about it? If yes, what does the student want? An exercise from the list, or a problem that the student brought along, is never such a question.',
         criteria: {
             none: 'The tutor made up no practice question, or the message is about something else, such as an exercise from the list, a homework problem, the chapter or a new question.',
             try: 'Gives an own answer, guess or idea for the practice question of the tutor, to find out if it is right.',
@@ -27,7 +28,8 @@ const MESSAGE = {
     ),
     language: {
         type: 'choice',
-        instructions: 'In which language is the new message of the student written? Ignore the exercises, the chat before and text that is quoted from the chapter.',
+        instructions:
+            'In which language is the new message of the student written? Ignore the exercises, the chat before and text that is quoted from the chapter.',
         criteria: {
             English: 'English words, also with mistakes.',
             'Hindi with English letters': 'Hindi words written in the Latin alphabet, such as "batao" or "kitni".',

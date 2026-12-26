@@ -26,7 +26,10 @@ test('code keeps its lines and its indentation', () => {
 
 test('code that goes over two pages stays one piece', () => {
     const piece = find('depth(u)');
-    assert.deepEqual(piece.boxes.map((ele) => ele.page), [135, 136]);
+    assert.deepEqual(
+        piece.boxes.map((ele) => ele.page),
+        [135, 136]
+    );
     assert.ok(piece.text.endsWith('  return d;\n}'));
 });
 

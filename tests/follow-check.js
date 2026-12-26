@@ -4,7 +4,10 @@ const { answer } = require('../server/answer');
 const TOGETHER = 2;
 
 const check = async ({ first, reply, next, pages }) => {
-    const history = [{ who: 'student', text: first }, { who: 'tutor', text: reply }];
+    const history = [
+        { who: 'student', text: first },
+        { who: 'tutor', text: reply }
+    ];
     const ans = await answer({ message: next, history });
     const shown = new Set();
     (ans.sources || []).forEach((ele) => {
@@ -21,7 +24,9 @@ const run = async () => {
             if (isRight) {
                 count += 1;
             }
-            console.log(`${isRight ? 'right' : 'WRONG'} | ${next}\n   means: ${ans.meaning}\n   pages ${shown.join(', ')} | ${ans.reply || ans.error}\n`);
+            console.log(
+                `${isRight ? 'right' : 'WRONG'} | ${next}\n   means: ${ans.meaning}\n   pages ${shown.join(', ')} | ${ans.reply || ans.error}\n`
+            );
         });
     }
     console.log(`${count} of ${chats.length} follow-ups stayed on the right pages`);

@@ -27,7 +27,11 @@ test('no half word and no open mark is ever shown', async () => {
             assert.equal(text.split('`').length % 2, 1, text);
             assert.ok(!/(^|\n)-$/.test(text), text);
             if (j === 0) {
-                `${title} ${text}`.replace(/\*\*|`/g, '').split(/\s+/).filter((ele) => ele !== '').forEach((ele) => assert.ok(words.has(ele), ele));
+                `${title} ${text}`
+                    .replace(/\*\*|`/g, '')
+                    .split(/\s+/)
+                    .filter((ele) => ele !== '')
+                    .forEach((ele) => assert.ok(words.has(ele), ele));
             }
         });
     }
@@ -37,7 +41,9 @@ test('the answer only grows', async () => {
     const { countLetters, cutParts } = await load();
     let before = 0;
     for (let i = 0; i <= countLetters(parts); i++) {
-        const now = cutParts(parts, i).map((ele) => ele.title + ele.text.replace(/\*\*|`/g, '') + ele.code).join('').length;
+        const now = cutParts(parts, i)
+            .map((ele) => ele.title + ele.text.replace(/\*\*|`/g, '') + ele.code)
+            .join('').length;
         assert.ok(now >= before, String(i));
         before = now;
     }

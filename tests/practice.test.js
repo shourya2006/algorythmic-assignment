@@ -2,7 +2,10 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { findStep, makeOffer, QUESTION } = require('../server/practice');
 
-const offered = [{ who: 'student', text: 'tell me' }, { who: 'tutor', text: QUESTION }];
+const offered = [
+    { who: 'student', text: 'tell me' },
+    { who: 'tutor', text: QUESTION }
+];
 
 test('the first ask for the answer gets a hint, the next one a choice', () => {
     assert.equal(findStep({ practice: 'answer', hadHelp: false, wantsSolution: true }, []), 'hint');

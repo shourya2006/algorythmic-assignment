@@ -67,7 +67,10 @@ const askSomeoneElse = async (input) => {
 };
 
 const guardMessage = async (message, history, exercises) => {
-    const chat = history.slice(-LAST).map((ele) => `${ele.who}: ${ele.text.slice(0, LONGEST)}\n`).join('');
+    const chat = history
+        .slice(-LAST)
+        .map((ele) => `${ele.who}: ${ele.text.slice(0, LONGEST)}\n`)
+        .join('');
     const input = `Exercises of the chapter:\n${exercises}\n\nCode that is printed in the chapter, which is no exercise:\n${printed}\n\nChat before:\n${chat || 'nothing'}\n\nNew message of the student:\n${message}`;
     const scores = await askGuard(input, MESSAGE);
     if (!scores) {
@@ -86,7 +89,10 @@ const guardFacts = async (reply, chapter, about, chat) => {
 
 const guardReply = async (reply, exercises, isHint, isPractice) => {
     const limit = isHint || isPractice ? SURE : VERY_SURE;
-    const scores = await askGuard(`Exercises with their secret solutions:\n${exercises}\n\nReply of the tutor to a student:\n${reply}`, REPLY);
+    const scores = await askGuard(
+        `Exercises with their secret solutions:\n${exercises}\n\nReply of the tutor to a student:\n${reply}`,
+        REPLY
+    );
     if (!scores) {
         return null;
     }

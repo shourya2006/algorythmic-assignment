@@ -21,7 +21,10 @@ test('a piece is found by another name', () => {
 });
 
 test('long and short names count apart and only once', () => {
-    const names = [{ long: 'Breadth-First Search', short: 'BFS' }, { long: 'breadth first search', short: '' }];
+    const names = [
+        { long: 'Breadth-First Search', short: 'BFS' },
+        { long: 'breadth first search', short: '' }
+    ];
     assert.deepEqual(joinNames(names), ['breadth first search', 'bfs']);
     assert.deepEqual(joinNames([]), []);
 });
@@ -43,5 +46,8 @@ test('the other names stand beside the method', () => {
 test('a page can come from outside the search, and made-up ids are dropped', () => {
     const found = [find('find(x)'), find('findEQ(x)')];
     const used = findUsed([find('bfTraverse()').id, find('findEQ(x)').id, 'code-999'], found);
-    assert.deepEqual(used.map((ele) => ele.title), ['findEQ(x)', 'bfTraverse()']);
+    assert.deepEqual(
+        used.map((ele) => ele.title),
+        ['findEQ(x)', 'bfTraverse()']
+    );
 });

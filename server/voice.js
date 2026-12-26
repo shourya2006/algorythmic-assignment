@@ -45,7 +45,11 @@ const askGemini = async (audio, type) => {
     if (text) {
         return text.trim();
     }
-    return steps.flatMap((ele) => ele.content || []).map((ele) => ele.text || '').join('').trim();
+    return steps
+        .flatMap((ele) => ele.content || [])
+        .map((ele) => ele.text || '')
+        .join('')
+        .trim();
 };
 
 const listen = async (audio, type) => {

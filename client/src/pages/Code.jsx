@@ -6,7 +6,9 @@ const paint = (code, language) => {
 };
 
 const Code = ({ code, language }) => (
-    <pre><code dangerouslySetInnerHTML={paint(code, language)} /></pre>
+    <pre>
+        <code dangerouslySetInnerHTML={paint(code, language)} />
+    </pre>
 );
 
 export default Code;

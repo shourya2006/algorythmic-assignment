@@ -85,7 +85,18 @@ const answer = async ({ message, history }) => {
     let note = '';
 
     for (let i = 0; i < TRIES; i++) {
-        const draft = await askTutor({ message, meaning, history, pieces, scope, known, isHint, isShown, language: asked && asked.language, note });
+        const draft = await askTutor({
+            message,
+            meaning,
+            history,
+            pieces,
+            scope,
+            known,
+            isHint,
+            isShown,
+            language: asked && asked.language,
+            note
+        });
         if (draft.error) {
             return { error: draft.error, steps };
         }
@@ -94,7 +105,14 @@ const answer = async ({ message, history }) => {
         pieces = [...new Set([...pieces, ...used])];
         const needsPiece = ['answer', 'hint'].includes(kind) && used.length === 0;
         const shown = needsPiece ? [pieces[0]] : used;
-        const { problem, isLeak, model, error } = await checkReply(draft, { used: shown, found: pieces, near: exercises, message, history, isPractice });
+        const { problem, isLeak, model, error } = await checkReply(draft, {
+            used: shown,
+            found: pieces,
+            near: exercises,
+            message,
+            history,
+            isPractice
+        });
         steps.push({ kind, reply, code, tutor: draft.model, guard: model || '', problem });
 
         if (error) {

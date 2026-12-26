@@ -16,18 +16,28 @@ const KINDS = {
     choice: 'Your choice'
 };
 
-const showInk = (text) => text.split(/(\s+)/).map((ele, i) => (ele.trim() === '' ? ele : <span key={i} className="ink">{ele}</span>));
+const showInk = (text) =>
+    text.split(/(\s+)/).map((ele, i) =>
+        ele.trim() === '' ? (
+            ele
+        ) : (
+            <span key={i} className="ink">
+                {ele}
+            </span>
+        )
+    );
 
-const showWords = (text, isLive) => text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((ele, i) => {
-    const show = isLive ? showInk : String;
-    if (ele.startsWith('`') && ele.length > 2) {
-        return <code key={i}>{show(ele.slice(1, -1))}</code>;
-    }
-    if (ele.startsWith('**') && ele.length > 4) {
-        return <strong key={i}>{show(ele.slice(2, -2))}</strong>;
-    }
-    return <Fragment key={i}>{show(ele)}</Fragment>;
-});
+const showWords = (text, isLive) =>
+    text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((ele, i) => {
+        const show = isLive ? showInk : String;
+        if (ele.startsWith('`') && ele.length > 2) {
+            return <code key={i}>{show(ele.slice(1, -1))}</code>;
+        }
+        if (ele.startsWith('**') && ele.length > 4) {
+            return <strong key={i}>{show(ele.slice(2, -2))}</strong>;
+        }
+        return <Fragment key={i}>{show(ele)}</Fragment>;
+    });
 
 const readBlocks = (text) => {
     const blocks = [];
@@ -60,19 +70,30 @@ const showBlock = ({ kind, lines }, key, isLive) => {
         return <p key={key}>{showWords(lines[0], isLive)}</p>;
     }
     if (kind === 'title') {
-        return <p key={key}><strong>{isLive ? showInk(lines[0]) : lines[0]}</strong></p>;
+        return (
+            <p key={key}>
+                <strong>{isLive ? showInk(lines[0]) : lines[0]}</strong>
+            </p>
+        );
     }
     const List = kind;
-    return <List key={key}>{lines.map((ele, i) => <li key={i}>{showWords(ele, isLive)}</li>)}</List>;
+    return (
+        <List key={key}>
+            {lines.map((ele, i) => (
+                <li key={i}>{showWords(ele, isLive)}</li>
+            ))}
+        </List>
+    );
 };
 
-const showText = (text, isLive) => text.split(/(```[\s\S]+?```)/).map((bit, i) => {
-    const fence = bit.match(/^```([^\n`]*)\n([\s\S]+)```$/);
-    if (fence) {
-        return <Code key={i} language={fence[1].trim()} code={fence[2].trimEnd()} />;
-    }
-    return readBlocks(bit).map((ele, j) => showBlock(ele, `${i}-${j}`, isLive));
-});
+const showText = (text, isLive) =>
+    text.split(/(```[\s\S]+?```)/).map((bit, i) => {
+        const fence = bit.match(/^```([^\n`]*)\n([\s\S]+)```$/);
+        if (fence) {
+            return <Code key={i} language={fence[1].trim()} code={fence[2].trimEnd()} />;
+        }
+        return readBlocks(bit).map((ele, j) => showBlock(ele, `${i}-${j}`, isLive));
+    });
 
 const showPart = ({ title, text, tree, language, code }, i, isLive) => (
     <Fragment key={i}>
@@ -109,17 +130,38 @@ const Reply = ({ message, isNew, open, onOpen, onGrow, onPick }) => {
 
     return (
         <div className={`reply is-${kind}`} aria-busy={isLive}>
-            <span className="face"><Icon name="logo" size={24} /></span>
+            <span className="face">
+                <Icon name="logo" size={24} />
+            </span>
             <div className={`said ${isLive ? 'live' : ''} ${isNew ? 'fresh' : ''}`}>
-                {kind === 'hint' ? <Box className="note" color="var(--sun-line)" fill="var(--sun)" seed={4}>{body}</Box> : body}
+                {kind === 'hint' ? (
+                    <Box className="note" color="var(--sun-line)" fill="var(--sun)" seed={4}>
+                        {body}
+                    </Box>
+                ) : (
+                    body
+                )}
                 {kind === 'choice' && onPick && !isLive && <Choice onPick={onPick} />}
                 {sources.length > 0 && !isLive && (
                     <div className="sources">
                         {sources.map((ele, i) => {
                             const isOpen = Boolean(open) && open.id === ele.id;
                             return (
-                                <Box as="button" type="button" key={ele.id} className="source" radius={12} seed={i + 11} color={isOpen ? 'var(--green)' : 'var(--line)'} fill={isOpen ? 'var(--mint)' : 'var(--paper)'} aria-pressed={isOpen} onClick={() => onOpen(ele)}>
-                                    <Icon name="book" size={18} /><span>{namePages(ele)}</span><small>{ele.title}</small>
+                                <Box
+                                    as="button"
+                                    type="button"
+                                    key={ele.id}
+                                    className="source"
+                                    radius={12}
+                                    seed={i + 11}
+                                    color={isOpen ? 'var(--green)' : 'var(--line)'}
+                                    fill={isOpen ? 'var(--mint)' : 'var(--paper)'}
+                                    aria-pressed={isOpen}
+                                    onClick={() => onOpen(ele)}
+                                >
+                                    <Icon name="book" size={18} />
+                                    <span>{namePages(ele)}</span>
+                                    <small>{ele.title}</small>
                                 </Box>
                             );
                         })}

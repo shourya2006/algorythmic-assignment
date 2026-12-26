@@ -5,7 +5,9 @@ const Circle = ({ x, y, size, label, seed }) => {
     return (
         <>
             <Sketch color={label === '?' ? 'var(--green)' : 'var(--ink)'} width={1.6} shape={shape} />
-            <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central">{label}</text>
+            <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central">
+                {label}
+            </text>
         </>
     );
 };

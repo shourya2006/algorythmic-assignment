@@ -13,7 +13,11 @@ Fill in the fields in this order:
 
 const schema = form({ scope: oneOf('one', 'kind', 'chapter'), names: listOf(form({ long: text, short: text })) });
 
-const toPlain = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const toPlain = (name) =>
+    name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
 
 const joinNames = (names) => {
     const all = names.flatMap(({ long, short }) => [toPlain(long), toPlain(short)]);
@@ -21,7 +25,16 @@ const joinNames = (names) => {
 };
 
 const widen = async (question) => {
-    const ans = await askAi({ job: 'widen', system: SYSTEM, input: `Question of the student:\n${question}`, schema, tokens: 900, effort: 'low', patience: 1500, limit: 7000 });
+    const ans = await askAi({
+        job: 'widen',
+        system: SYSTEM,
+        input: `Question of the student:\n${question}`,
+        schema,
+        tokens: 900,
+        effort: 'low',
+        patience: 1500,
+        limit: 7000
+    });
     if (ans.error) {
         return { scope: 'one', wide: [] };
     }

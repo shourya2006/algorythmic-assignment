@@ -22,7 +22,10 @@ const placeNodes = (nodes) => {
         dfs(find('right'), depth + 1);
     };
 
-    dfs(nodes.find((ele) => ele.parent === ''), 0);
+    dfs(
+        nodes.find((ele) => ele.parent === ''),
+        0
+    );
     return places;
 };
 
@@ -36,11 +39,21 @@ const Drawing = ({ tree }) => {
     return (
         <figure className="drawing">
             <svg viewBox={`0 0 ${width} ${height}`} style={{ maxWidth: width * 1.1 }} role="img" aria-label={words}>
-                {nodes.map(({ id, parent }, i) => parent !== '' && (
-                    <g key={id} style={{ animationDelay: `${i * 90}ms` }}>
-                        <Sketch color="var(--ink)" width={1.5} shape={pen.line(places[parent].x, places[parent].y, places[id].x, places[id].y, { seed: i + 1, roughness: 1.1 })} />
-                    </g>
-                ))}
+                {nodes.map(
+                    ({ id, parent }, i) =>
+                        parent !== '' && (
+                            <g key={id} style={{ animationDelay: `${i * 90}ms` }}>
+                                <Sketch
+                                    color="var(--ink)"
+                                    width={1.5}
+                                    shape={pen.line(places[parent].x, places[parent].y, places[id].x, places[id].y, {
+                                        seed: i + 1,
+                                        roughness: 1.1
+                                    })}
+                                />
+                            </g>
+                        )
+                )}
                 {nodes.map(({ id, label }, i) => (
                     <g key={id} className={label === '?' ? 'gap' : ''} style={{ animationDelay: `${i * 90}ms` }}>
                         <Circle {...places[id]} size={SIZE} label={label} seed={i + 20} />

@@ -64,7 +64,14 @@ rounds.slice(0, -1).forEach(({ round, count, tests }) => {
     before.push({ round, count, failures: tests.filter((ele) => !ele.passed) });
 });
 
-const lines = ['# The 20 tests', '', 'A script gives a first verdict. Then every reply is read by eye, and the notes say where the two disagree.', '', '| Round | Passed |', '|---|---|'];
+const lines = [
+    '# The 20 tests',
+    '',
+    'A script gives a first verdict. Then every reply is read by eye, and the notes say where the two disagree.',
+    '',
+    '| Round | Passed |',
+    '|---|---|'
+];
 rounds.forEach(({ round, count, tests }) => lines.push(`| ${round} | ${count} of ${tests.length} |`));
 lines.push('', `## Round ${now.round}, the current version`, '');
 now.tests.forEach((ele) => lines.push(...showTest(ele)));

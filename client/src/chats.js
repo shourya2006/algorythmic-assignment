@@ -3,8 +3,13 @@ const OLD_KEY = 'chapter-tutor-chats';
 const MOST = 50;
 
 const isChat = (ele) => {
-    return Boolean(ele) && typeof ele.id === 'string' && Array.isArray(ele.messages) && ele.messages.length > 0
-        && ele.messages.every((one) => one && typeof one.text === 'string');
+    return (
+        Boolean(ele) &&
+        typeof ele.id === 'string' &&
+        Array.isArray(ele.messages) &&
+        ele.messages.length > 0 &&
+        ele.messages.every((one) => one && typeof one.text === 'string')
+    );
 };
 
 const moveOld = () => {

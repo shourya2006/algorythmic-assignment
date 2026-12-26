@@ -43,7 +43,11 @@ const makeRows = (parts) => {
         if (solid.length === 0) {
             return;
         }
-        const text = row.parts.map((ele) => ele.text).join('').replace(/\s+/g, ' ').trim();
+        const text = row.parts
+            .map((ele) => ele.text)
+            .join('')
+            .replace(/\s+/g, ' ')
+            .trim();
         const { x, y, size, font } = solid[0];
         lines.push({ parts: solid, x, y, size, font, text, isMono: solid.every((ele) => ele.isMono) });
     });

@@ -48,7 +48,13 @@ const PdfPage = ({ page, first, onQuote, children }) => {
         layer.current.replaceChildren();
         const draw = async () => {
             try {
-                const isDone = await drawPage({ index: page - first + 1, canvas: canvas.current, layer: layer.current, width, isOld: () => isOld });
+                const isDone = await drawPage({
+                    index: page - first + 1,
+                    canvas: canvas.current,
+                    layer: layer.current,
+                    width,
+                    isOld: () => isOld
+                });
                 if (isDone) {
                     setReady(page);
                 }
@@ -67,7 +73,8 @@ const PdfPage = ({ page, first, onQuote, children }) => {
         const look = () => {
             const selection = window.getSelection();
             const text = selection.toString().trim();
-            const isInside = selection.rangeCount > 0 && layer.current.contains(selection.anchorNode) && layer.current.contains(selection.focusNode);
+            const isInside =
+                selection.rangeCount > 0 && layer.current.contains(selection.anchorNode) && layer.current.contains(selection.focusNode);
             if (text === '' || !isInside) {
                 return setPicked(null);
             }
@@ -76,7 +83,12 @@ const PdfPage = ({ page, first, onQuote, children }) => {
             const outer = paper.current.getBoundingClientRect();
             const left = Math.min(Math.max(box.left + box.width / 2 - outer.left, 60), outer.width - 60);
             const above = box.top - outer.top - 50;
-            setPicked({ text: cleanText(text, isCode).slice(0, LONGEST), isCode, left, top: above > 6 ? above : box.bottom - outer.top + 10 });
+            setPicked({
+                text: cleanText(text, isCode).slice(0, LONGEST),
+                isCode,
+                left,
+                top: above > 6 ? above : box.bottom - outer.top + 10
+            });
         };
         const watch = () => {
             clearTimeout(timer);
@@ -98,7 +110,12 @@ const PdfPage = ({ page, first, onQuote, children }) => {
     return (
         <div className="paper" ref={paper}>
             <img src={`/pages/${page}.webp`} alt="" width="950" height="1426" />
-            <canvas ref={canvas} className={ready === page ? 'ready' : ''} role="img" aria-label={`Page ${page} of the chapter Binary Trees`} />
+            <canvas
+                ref={canvas}
+                className={ready === page ? 'ready' : ''}
+                role="img"
+                aria-label={`Page ${page} of the chapter Binary Trees`}
+            />
             {children}
             <div
                 ref={layer}

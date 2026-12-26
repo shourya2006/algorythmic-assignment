@@ -11,7 +11,9 @@ const Line = ({ isTall = false }) => {
 
     return (
         <svg ref={ref} className={isTall ? 'line tall' : 'line'} aria-hidden="true">
-            {paths.map((ele, i) => <path key={i} d={ele.d} />)}
+            {paths.map((ele, i) => (
+                <path key={i} d={ele.d} />
+            ))}
         </svg>
     );
 };

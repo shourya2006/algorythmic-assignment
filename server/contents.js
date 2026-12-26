@@ -24,6 +24,9 @@ const findUsed = (ids, found) => {
     return [...found, ...others].filter((ele) => ids.includes(ele.id));
 };
 
-const printed = pieces.filter((ele) => ele.kind === 'code').map((ele) => ele.title).join(', ');
+const printed = pieces
+    .filter((ele) => ele.kind === 'code')
+    .map((ele) => ele.title)
+    .join(', ');
 
 module.exports = { printed, contents: makeContents(pieces), makeContents, showName, findUsed };

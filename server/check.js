@@ -30,10 +30,13 @@ if (fs.existsSync(solutionsFile)) {
     });
 }
 
-const showExercises = (exercises) => exercises.map((ele) => {
-    const secret = solutions[ele.title];
-    return `${ele.text}\n${secret ? `Secret solution: ${secret}\n` : ''}`;
-}).join('');
+const showExercises = (exercises) =>
+    exercises
+        .map((ele) => {
+            const secret = solutions[ele.title];
+            return `${ele.text}\n${secret ? `Secret solution: ${secret}\n` : ''}`;
+        })
+        .join('');
 
 const checkNames = (reply) => {
     if (/\bpage \d+/i.test(reply)) {
@@ -53,7 +56,9 @@ const checkNumbers = (reply) => {
         const found = [...reply.matchAll(new RegExp(`${number} (?:${words}) ${number}`, 'g'))];
         return found.some(([, a, b]) => !isRight(Number(a), Number(b)));
     };
-    const state = hasWrong('>|is (?:greater|larger|bigger|more) than', (a, b) => a > b) || hasWrong('<|is (?:less|smaller|lower) than', (a, b) => a < b);
+    const state =
+        hasWrong('>|is (?:greater|larger|bigger|more) than', (a, b) => a > b) ||
+        hasWrong('<|is (?:less|smaller|lower) than', (a, b) => a < b);
     return state ? 'It compares two numbers wrongly.' : '';
 };
 
@@ -97,7 +102,9 @@ const checkClasses = (code, message) => {
     const known = new Set(`${book}\n${message}`.match(/\w+/g));
     const made = [...code.matchAll(/^\s*(?:\w+\s+)*(?:class|struct)\s+(\w+)/gm)];
     const wrong = made.find((ele) => !known.has(ele[1]));
-    return wrong ? `The class name ${wrong[1]} is not in the chapter. Use the full class name that the chapter prints, and add no class of your own.` : '';
+    return wrong
+        ? `The class name ${wrong[1]} is not in the chapter. Use the full class name that the chapter prints, and add no class of your own.`
+        : '';
 };
 
 const showChapter = (found) => {
@@ -116,7 +123,13 @@ const checkFacts = (reply, { used, found, code, history, isPractice }) => {
 
 const checkReply = async (draft, { used, found, near, message, history, isPractice }) => {
     const { kind, reply, code, parts } = draft;
-    const problem = checkNames(reply) || checkNumbers(reply) || checkHint(draft) || checkExercise(reply, message) || checkClasses(code, message) || checkTrees(parts);
+    const problem =
+        checkNames(reply) ||
+        checkNumbers(reply) ||
+        checkHint(draft) ||
+        checkExercise(reply, message) ||
+        checkClasses(code, message) ||
+        checkTrees(parts);
     if (problem) {
         return { problem, model: 'code' };
     }
@@ -134,7 +147,11 @@ const checkReply = async (draft, { used, found, near, message, history, isPracti
         return askBackup(draft, shown, used, secret);
     }
     if (!verdict.problem && facts && facts.isWrong) {
-        return { problem: `Something in it does not fit the chapter. Go through every step, number, child and ${code ? 'line of code' : 'figure'} again and correct what is wrong or missing.`, isLeak: false, model: verdict.model };
+        return {
+            problem: `Something in it does not fit the chapter. Go through every step, number, child and ${code ? 'line of code' : 'figure'} again and correct what is wrong or missing.`,
+            isLeak: false,
+            model: verdict.model
+        };
     }
     return verdict;
 };

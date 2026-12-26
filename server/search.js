@@ -47,7 +47,10 @@ const findPieces = async (question) => {
         letters += piece.text.length;
     }
 
-    const exercises = order.filter((ele) => ele.piece.kind === 'exercise').slice(0, MOST_EXERCISES).map((ele) => ele.piece);
+    const exercises = order
+        .filter((ele) => ele.piece.kind === 'exercise')
+        .slice(0, MOST_EXERCISES)
+        .map((ele) => ele.piece);
     if (scope === 'chapter') {
         return { way, scope, pieces: pieces.filter((ele) => ele.kind !== 'exercise'), known: [], exercises };
     }

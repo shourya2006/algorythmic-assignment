@@ -161,11 +161,30 @@ const Tutor = ({ id, first, onFirst }) => {
     return (
         <div className="tutor">
             <header className="top">
-                <a className="name" href="#/"><Icon name="logo" size={28} />AITutor</a>
+                <a className="name" href="#/">
+                    <Icon name="logo" size={28} />
+                    AITutor
+                </a>
                 <nav>
-                    <button type="button" className="link open-book" onClick={() => setIsShown(true)}><Icon name="book" size={20} />Book</button>
-                    <button type="button" className={`link ${isListed ? 'now' : ''}`} aria-expanded={isListed} onClick={() => setIsListed(!isListed)}><Icon name="chats" size={20} />Chats</button>
-                    <button type="button" className="link" onClick={() => openChat('')}><Icon name="plus" size={20} /><span>New<span className="wide"> chat</span></span></button>
+                    <button type="button" className="link open-book" onClick={() => setIsShown(true)}>
+                        <Icon name="book" size={20} />
+                        Book
+                    </button>
+                    <button
+                        type="button"
+                        className={`link ${isListed ? 'now' : ''}`}
+                        aria-expanded={isListed}
+                        onClick={() => setIsListed(!isListed)}
+                    >
+                        <Icon name="chats" size={20} />
+                        Chats
+                    </button>
+                    <button type="button" className="link" onClick={() => openChat('')}>
+                        <Icon name="plus" size={20} />
+                        <span>
+                            New<span className="wide"> chat</span>
+                        </span>
+                    </button>
                 </nav>
             </header>
             <Line />
@@ -177,24 +196,41 @@ const Tutor = ({ id, first, onFirst }) => {
                         {messages.length === 0 && !isWaiting && (
                             <div className="empty">
                                 <h1>What are you stuck on?</h1>
-                                <p>Ask about any word, diagram, code or exercise in the chapter. You can also select text in the book and quote it.</p>
+                                <p>
+                                    Ask about any word, diagram, code or exercise in the chapter. You can also select text in the book and
+                                    quote it.
+                                </p>
                                 <Starters onAsk={(starter) => send(starter, [])} />
                             </div>
                         )}
-                        {messages.map((ele, i) => (
-                            ele.who === 'student'
-                                ? <Box key={i} className="mine" seed={i + 2} color="var(--mint)" fill="var(--mint)">
+                        {messages.map((ele, i) =>
+                            ele.who === 'student' ? (
+                                <Box key={i} className="mine" seed={i + 2} color="var(--mint)" fill="var(--mint)">
                                     {ele.quote && <Quote quote={ele.quote} />}
                                     {ele.text}
                                 </Box>
-                                : <Reply key={i} message={ele} isNew={i === fresh && i === messages.length - 1} open={open} onOpen={show} onGrow={i === messages.length - 1 ? follow : undefined} onPick={i === messages.length - 1 ? (text) => send(text, messages) : undefined} />
-                        ))}
+                            ) : (
+                                <Reply
+                                    key={i}
+                                    message={ele}
+                                    isNew={i === fresh && i === messages.length - 1}
+                                    open={open}
+                                    onOpen={show}
+                                    onGrow={i === messages.length - 1 ? follow : undefined}
+                                    onPick={i === messages.length - 1 ? (text) => send(text, messages) : undefined}
+                                />
+                            )
+                        )}
                         {isWaiting && <Thinking />}
                         <div ref={end} />
                     </div>
 
                     <form onSubmit={submit}>
-                        {error && <p className="error" role="alert">{error}</p>}
+                        {error && (
+                            <p className="error" role="alert">
+                                {error}
+                            </p>
+                        )}
                         {quote && <Quote quote={quote} onRemove={() => setQuote(null)} />}
                         <Box className="write" seed={9}>
                             <textarea
@@ -208,7 +244,19 @@ const Tutor = ({ id, first, onFirst }) => {
                                 onKeyDown={watchKeys}
                             />
                             <Mic key={turnOver} onText={addSpeech} onError={setError} onBusy={setIsSpeaking} />
-                            <Box as="button" type="submit" className="button" radius={12} fill="var(--green)" color="var(--green)" seed={3} disabled={isWaiting || isSpeaking}>Send<Icon name="send" size={20} /></Box>
+                            <Box
+                                as="button"
+                                type="submit"
+                                className="button"
+                                radius={12}
+                                fill="var(--green)"
+                                color="var(--green)"
+                                seed={3}
+                                disabled={isWaiting || isSpeaking}
+                            >
+                                Send
+                                <Icon name="send" size={20} />
+                            </Box>
                         </Box>
                     </form>
                 </section>

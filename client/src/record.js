@@ -46,13 +46,14 @@ const startRecording = async (onLevel) => {
         context.close();
     };
 
-    const stop = () => new Promise((res) => {
-        recorder.onstop = () => {
-            close();
-            res({ audio: new Blob(parts, { type: recorder.mimeType }), wasQuiet: loud < ENOUGH });
-        };
-        recorder.stop();
-    });
+    const stop = () =>
+        new Promise((res) => {
+            recorder.onstop = () => {
+                close();
+                res({ audio: new Blob(parts, { type: recorder.mimeType }), wasQuiet: loud < ENOUGH });
+            };
+            recorder.stop();
+        });
 
     const cancel = () => {
         recorder.onstop = null;

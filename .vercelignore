@@ -6,3 +6,5 @@ dist
 tests
 scripts
 README.md
+.prettierrc
+.prettierignore

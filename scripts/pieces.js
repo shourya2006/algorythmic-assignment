@@ -2,8 +2,8 @@ const TEXT_LIMIT = 700;
 
 const toBox = ({ page, height }, top, bottom) => ({
     page,
-    top: Math.max(0, Math.round((height - top) / height * 1000) / 10),
-    bottom: Math.min(100, Math.round((height - bottom) / height * 1000) / 10)
+    top: Math.max(0, Math.round(((height - top) / height) * 1000) / 10),
+    bottom: Math.min(100, Math.round(((height - bottom) / height) * 1000) / 10)
 });
 
 const growBox = (block, sheet, line) => {

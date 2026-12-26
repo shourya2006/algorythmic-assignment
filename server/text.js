@@ -1,4 +1,5 @@
-const COMMON = 'a an the is are was be been am of to in on at by for from with as and or not no so if then than that this these those it its i me my we us our you your he she they them do does did done can could will would should may must have has had how what which who why when where there here very just also only please tell explain show give help want need mean means about into out up';
+const COMMON =
+    'a an the is are was be been am of to in on at by for from with as and or not no so if then than that this these those it its i me my we us our you your he she they them do does did done can could will would should may must have has had how what which who why when where there here very just also only please tell explain show give help want need mean means about into out up';
 
 const common = new Set(COMMON.split(' '));
 

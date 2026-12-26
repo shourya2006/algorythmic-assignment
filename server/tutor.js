@@ -65,7 +65,11 @@ const showPiece = ({ id, kind, title, section, caption, facts, text: own }) => {
     return lines.filter(Boolean).join('\n');
 };
 
-const cleanCode = (code) => code.replace(/^\s*```[^\n]*\n|\n?```\s*$/g, '').replace(/^\n+/, '').trimEnd();
+const cleanCode = (code) =>
+    code
+        .replace(/^\s*```[^\n]*\n|\n?```\s*$/g, '')
+        .replace(/^\n+/, '')
+        .trimEnd();
 
 const readParts = ({ parts, reply }) => {
     const all = (parts || [{ title: '', text: reply, language: '', code: [] }]).map((ele) => ({
@@ -82,16 +86,21 @@ const readParts = ({ parts, reply }) => {
     return ans;
 };
 
-const joinParts = (parts, key) => parts.map((ele) => ele[key]).filter(Boolean).join('\n\n');
+const joinParts = (parts, key) =>
+    parts
+        .map((ele) => ele[key])
+        .filter(Boolean)
+        .join('\n\n');
 
 const showTitle = (ele) => [ele.title && `**${ele.title}**`, ele.text, ele.tree && ele.tree.words].filter(Boolean).join('\n');
 
 const joinTexts = (parts) => parts.map(showTitle).filter(Boolean).join('\n\n');
 
-const dropOld = (parts, history) => parts.map((ele) => {
-    const isOld = ele.tree && history.some((one) => one.text.includes(ele.tree.words));
-    return isOld ? { ...ele, tree: null } : ele;
-});
+const dropOld = (parts, history) =>
+    parts.map((ele) => {
+        const isOld = ele.tree && history.some((one) => one.text.includes(ele.tree.words));
+        return isOld ? { ...ele, tree: null } : ele;
+    });
 
 const nameLanguage = (language) => {
     const isKnown = language && language !== 'other';

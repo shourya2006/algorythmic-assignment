@@ -9,7 +9,7 @@ const joinPiece = ({ title, section, names = [], caption = '', lead = '', text }
 
 const makeEven = (values) => {
     const length = Math.hypot(...values);
-    return values.map((ele) => Math.round(ele / length * 100000) / 100000);
+    return values.map((ele) => Math.round((ele / length) * 100000) / 100000);
 };
 
 const toVectors = async (texts, taskType) => {

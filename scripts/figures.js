@@ -14,8 +14,8 @@ Name the circles that are joined when they have numbers, and say what a coloured
 If exact facts are given, they were read from the drawing by code and are always right.`;
 
 const cutImage = async (canvas, box, file) => {
-    const y = canvas.height * box.top / 100;
-    const height = canvas.height * box.bottom / 100 - y;
+    const y = (canvas.height * box.top) / 100;
+    const height = (canvas.height * box.bottom) / 100 - y;
     const cut = createCanvas(canvas.width, height);
     cut.getContext('2d').drawImage(canvas, 0, y, canvas.width, height, 0, 0, canvas.width, height);
     fs.writeFileSync(file, await cut.encode('webp', 88));

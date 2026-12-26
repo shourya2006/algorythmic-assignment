@@ -9,7 +9,12 @@ const readTree = (tree) => {
     if (!tree || tree.nodes.length === 0) {
         return null;
     }
-    const nodes = tree.nodes.map(({ id, label, parent, side }) => ({ id: id.trim(), label: label.trim(), parent: parent.trim(), side: parent.trim() === '' ? '' : side }));
+    const nodes = tree.nodes.map(({ id, label, parent, side }) => ({
+        id: id.trim(),
+        label: label.trim(),
+        parent: parent.trim(),
+        side: parent.trim() === '' ? '' : side
+    }));
     const links = readLinks(nodes);
     if (links.length > 1 && figures.some((ele) => links.every((link) => ele.facts.includes(link)))) {
         return null;
@@ -22,7 +27,9 @@ const findChild = (nodes, id, side) => nodes.find((ele) => ele.parent === id && 
 const readLinks = (nodes) => {
     const lines = nodes.map((ele) => {
         const children = ['left', 'right'].map((side) => ({ side, child: findChild(nodes, ele.id, side) })).filter(({ child }) => child);
-        return children.length > 0 ? `${ele.label} has ${children.map(({ side, child }) => `${side} child ${child.label}`).join(' and ')}` : '';
+        return children.length > 0
+            ? `${ele.label} has ${children.map(({ side, child }) => `${side} child ${child.label}`).join(' and ')}`
+            : '';
     });
     return lines.filter((ele) => ele !== '');
 };
@@ -78,7 +85,9 @@ const checkGaps = (labels, text) => {
     const numbers = (text.match(/\d+(?:\.\d+)?/g) || []).filter((ele) => !labels.includes(ele));
     const choices = [...new Set(numbers.map(Number))];
     const wrong = labels.some((ele, i) => ele === GAP && countFits(labels, i, choices) !== 1);
-    return wrong ? `Not exactly one of the numbers in the text fits at the ${GAP} of the drawn tree. Name three numbers to choose from for every ${GAP}, of which only one fits there, and keep two gaps apart from each other.` : '';
+    return wrong
+        ? `Not exactly one of the numbers in the text fits at the ${GAP} of the drawn tree. Name three numbers to choose from for every ${GAP}, of which only one fits there, and keep two gaps apart from each other.`
+        : '';
 };
 
 const checkTree = ({ isSearchTree, nodes }, text = '') => {

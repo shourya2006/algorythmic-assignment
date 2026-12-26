@@ -56,7 +56,7 @@ const run = async () => {
         while (left.length > 0) {
             const question = left.shift();
             const saved = old.find((ele) => ele.id === question.id && ele.passed !== null);
-            const result = saved || await runOne(question);
+            const result = saved || (await runOne(question));
             results.push(result);
             results.sort((a, b) => a.id - b.id);
             fs.writeFileSync(file, JSON.stringify(results, null, 2));

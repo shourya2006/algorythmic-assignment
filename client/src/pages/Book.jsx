@@ -27,7 +27,7 @@ const Book = ({ open, isShown, onClose, onQuote }) => {
 
     useEffect(() => {
         const box = open && open.boxes.find((ele) => ele.page === page);
-        const top = box ? sheet.current.scrollHeight * box.top / 100 - 60 : 0;
+        const top = box ? (sheet.current.scrollHeight * box.top) / 100 - 60 : 0;
         sheet.current.scrollTo({ top, behavior: 'smooth' });
     }, [open, page, isShown]);
 
@@ -36,18 +36,45 @@ const Book = ({ open, isShown, onClose, onQuote }) => {
     return (
         <aside className={`book ${isShown ? 'shown' : ''}`} aria-label="The book page">
             <div className="turn">
-                <button type="button" className="link close" onClick={onClose}><Icon name="chats" size={20} />Chat</button>
+                <button type="button" className="link close" onClick={onClose}>
+                    <Icon name="chats" size={20} />
+                    Chat
+                </button>
                 <span className="tip">Select text to quote it</span>
                 <div className="pages">
-                    <button type="button" className="round" disabled={page === FIRST} onClick={() => setPage(page - 1)} aria-label="Page before"><Icon name="left" size={20} /></button>
+                    <button
+                        type="button"
+                        className="round"
+                        disabled={page === FIRST}
+                        onClick={() => setPage(page - 1)}
+                        aria-label="Page before"
+                    >
+                        <Icon name="left" size={20} />
+                    </button>
                     <span aria-live="polite">Page {page}</span>
-                    <button type="button" className="round" disabled={page === LAST} onClick={() => setPage(page + 1)} aria-label="Next page"><Icon name="right" size={20} /></button>
+                    <button
+                        type="button"
+                        className="round"
+                        disabled={page === LAST}
+                        onClick={() => setPage(page + 1)}
+                        aria-label="Next page"
+                    >
+                        <Icon name="right" size={20} />
+                    </button>
                 </div>
             </div>
             <div className="sheet" ref={sheet}>
                 <PdfPage page={page} first={FIRST} onQuote={onQuote}>
                     {marks.map((ele) => (
-                        <Box key={`${page}-${ele.top}`} className="mark" color="var(--green)" fill="rgba(127, 214, 164, 0.2)" radius={10} seed={5} style={placeMark(ele, open.id)} />
+                        <Box
+                            key={`${page}-${ele.top}`}
+                            className="mark"
+                            color="var(--green)"
+                            fill="rgba(127, 214, 164, 0.2)"
+                            radius={10}
+                            seed={5}
+                            style={placeMark(ele, open.id)}
+                        />
                     ))}
                 </PdfPage>
             </div>

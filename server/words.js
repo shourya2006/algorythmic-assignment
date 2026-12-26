@@ -30,8 +30,8 @@ const scoreWords = (question, { docs, found, average }) => {
                 return;
             }
             const worth = Math.log(1 + (docs.length - found[word] + 0.5) / (found[word] + 0.5));
-            const size = 1 - LENGTH + LENGTH * doc.length / average;
-            score += worth * count * (REPEAT + 1) / (count + REPEAT * size);
+            const size = 1 - LENGTH + (LENGTH * doc.length) / average;
+            score += (worth * count * (REPEAT + 1)) / (count + REPEAT * size);
         });
         return score;
     });

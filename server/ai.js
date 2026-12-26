@@ -37,7 +37,10 @@ const groq = {
     makeBody: (model, { system, input, schema, tokens = 1500, effort = 'medium' }) => {
         const body = {
             model,
-            messages: [{ role: 'system', content: system }, { role: 'user', content: input }],
+            messages: [
+                { role: 'system', content: system },
+                { role: 'user', content: input }
+            ],
             max_completion_tokens: tokens,
             reasoning_effort: effort
         };
@@ -119,48 +122,49 @@ const askModel = async (model, request) => {
     return ans.error ? { error: `${model.model}: ${ans.error}` } : ans;
 };
 
-const askAi = (request) => new Promise((res) => {
-    const models = findModels(request.job);
-    const errors = [];
-    let next = 0;
-    let running = 0;
-    let timer = null;
+const askAi = (request) =>
+    new Promise((res) => {
+        const models = findModels(request.job);
+        const errors = [];
+        let next = 0;
+        let running = 0;
+        let timer = null;
 
-    const finish = (ans) => {
-        clearTimeout(timer);
-        res(ans);
-    };
+        const finish = (ans) => {
+            clearTimeout(timer);
+            res(ans);
+        };
 
-    const start = async (model) => {
-        running += 1;
-        const ans = await askModel(model, request);
-        running -= 1;
+        const start = async (model) => {
+            running += 1;
+            const ans = await askModel(model, request);
+            running -= 1;
 
-        if (!ans.error) {
-            return finish(ans);
+            if (!ans.error) {
+                return finish(ans);
+            }
+            errors.push(ans.error);
+            if (next < models.length) {
+                next += 1;
+                return start(models[next - 1]);
+            }
+            if (running === 0) {
+                finish({ error: errors.join(', ') });
+            }
+        };
+
+        if (models.length === 0) {
+            return finish({ error: 'all models are resting' });
         }
-        errors.push(ans.error);
-        if (next < models.length) {
-            next += 1;
-            return start(models[next - 1]);
-        }
-        if (running === 0) {
-            finish({ error: errors.join(', ') });
-        }
-    };
 
-    if (models.length === 0) {
-        return finish({ error: 'all models are resting' });
-    }
+        timer = setTimeout(() => {
+            if (next < models.length) {
+                start(models.pop());
+            }
+        }, request.patience || PATIENCE);
 
-    timer = setTimeout(() => {
-        if (next < models.length) {
-            start(models.pop());
-        }
-    }, request.patience || PATIENCE);
-
-    next = 1;
-    start(models[0]);
-});
+        next = 1;
+        start(models[0]);
+    });
 
 module.exports = { askAi, wait };

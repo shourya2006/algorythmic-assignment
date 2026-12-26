@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "A tutor for one book chapter that gives hints and never the answer",
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "prepare-chapter": "node --env-file-if-exists=.env scripts/prepare.js",
     "server": "node --watch --env-file-if-exists=.env server/index.js",
@@ -14,7 +16,8 @@
     "search-check": "node --env-file-if-exists=.env tests/search-check.js",
     "solve": "node --env-file-if-exists=.env scripts/solve.js",
     "follow-ups": "node --env-file-if-exists=.env tests/follow-check.js",
-    "results": "node tests/results.js"
+    "results": "node tests/results.js",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@fontsource/nunito": "^6.0.0",
@@ -29,6 +32,7 @@
     "@napi-rs/canvas": "^1.2.1",
     "@vitejs/plugin-react": "^6.4.0",
     "pdfjs-dist": "^6.5.438",
+    "prettier": "3.10.3",
     "vite": "^8.4.6"
   }
 }

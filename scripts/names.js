@@ -21,7 +21,15 @@ const addNames = async (pieces, old) => {
         return 'the names were already there';
     }
 
-    const ans = await askAi({ job: 'solve', system: SYSTEM, input: codes.map(showCode).join('\n\n'), schema, tokens: 3000, limit: 100000, patience: 100000 });
+    const ans = await askAi({
+        job: 'solve',
+        system: SYSTEM,
+        input: codes.map(showCode).join('\n\n'),
+        schema,
+        tokens: 3000,
+        limit: 100000,
+        patience: 100000
+    });
     if (ans.error) {
         throw new Error(`The code has no other names (${ans.error}), try again later`);
     }
