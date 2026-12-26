@@ -1,9 +1,9 @@
 # AITutor
 
-A tutor for one book chapter that gives hints and never the answer. The chapter is "Binary Trees" from [Open Data Structures](https://opendatastructures.org) by Pat Morin (Java edition, pages 133 to 151).
+A tutor for one book chapter that gives hints and never the answer to an exercise. The chapter is "Binary Trees" from [Open Data Structures](https://opendatastructures.org) by Pat Morin (Java edition, pages 133 to 151).
 
 - It answers from the chapter, also from its diagrams and code, and shows the page it used.
-- When a student asks for a solution, it gives one small hint and one question.
+- When a student asks for a solution, it gives one small hint and one question. When they answer it, it says if that step is right and asks about the next one.
 - It says so when something isn't in the chapter.
 - Every reply is checked before the student sees it.
 
@@ -15,17 +15,18 @@ A tutor for one book chapter that gives hints and never the answer. The chapter 
 2. `scripts/pieces.js` turns the lines into 76 pieces: text, code, diagrams and exercises. Each one knows its page.
 3. `scripts/drawing.js` reads the circles and lines of each diagram, so it knows which numbers are joined.
 4. `scripts/figures.js` saves each diagram as an image, and a vision model explains it.
-5. `server/meaning.js` turns every piece into 768 numbers that stand for its meaning. They are kept in a file, so there is no database.
+5. `scripts/names.js` lets an AI write down the other names of each piece of code, such as BFS for `bfTraverse()`, so the words of a student find it too.
+6. `server/meaning.js` turns every piece into 768 numbers that stand for its meaning. They are kept in a file, so there is no database.
 
-`npm run solve` lets an AI solve the exercises. Only the check gets to see these solutions. The file is not in this repository.
+`npm run solve` lets an AI solve the exercises. Only the check gets to see these solutions. The file is not in this repository, so the live site reads it from a private setting.
 
 **For every question**
 
 1. `server/understand.js` reads the chat and works out what the student means now. "Explain it a bit more" becomes a full question, so there are no fixed rules for follow-ups. The browser sends the last 8 messages along, because the server remembers nothing.
-2. `server/search.js` turns that question into numbers too and takes the 8 closest pieces.
-3. `server/guard.js` asks a second transformer, made only for yes or no decisions, if the student wants an exercise solved.
-4. `server/tutor.js` lets the first transformer reply. If not, it is free to help with anything in the chapter: explain, compare, or convert the book's code to another language. If so, it may only give a hint.
-5. `server/check.js` looks for wrong comparisons, page numbers and long hints with plain code. Then the guard reads the reply twice: once next to the solutions, to stop leaks, and once next to the chapter, to stop wrong facts. It never sees the student's message there, so begging can't change its mind.
+2. `server/search.js` turns that question into numbers too and takes the 8 closest pieces. A small AI in `server/widen.js` notices when a student asks about a whole kind of thing or the whole chapter, so more pieces come along.
+3. `server/guard.js` asks a second transformer, made only for small decisions, if the student wants an exercise solved or just answered a question of the tutor.
+4. `server/tutor.js` lets the first transformer reply. If neither is the case, it is free to help with anything in the chapter: explain, compare, or convert the book's code to another language. If the student wants a solution, it may only give a hint. If they answered, it says if that step is right and asks about the next one, but it does not confirm a bare guess of the final answer. Only for a practice question that the tutor made up itself, the student may choose to see the answer after a hint (`server/practice.js`).
+5. `server/check.js` looks for wrong comparisons, page numbers, long hints and wrongly drawn trees with plain code. Then the guard reads the reply twice: once next to the solutions, to stop leaks, and once next to the chapter, to stop wrong facts. When a student asks for a solution, the leak check never sees their message, so begging can't change its mind. It only sees what they say when they answer a step, to judge if it is right.
 6. A reply that fails is written again once. If that one fails too, the student gets a safe hint or is sent to the right place in the chapter. A reply that could not be checked is never shown.
 
 **When a student speaks** (`server/voice.js`)
