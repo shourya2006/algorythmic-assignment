@@ -13,6 +13,7 @@ import ask from '../ask';
 import { findChat, saveChat, makeId } from '../chats';
 
 const LONGEST = 1000;
+const NEAR = 160;
 
 const findLast = (messages) => {
     for (let i = messages.length - 1; i >= 0; i--) {
@@ -35,7 +36,9 @@ const Tutor = ({ id, first, onFirst }) => {
     const [open, setOpen] = useState(null);
     const [isShown, setIsShown] = useState(false);
     const [isListed, setIsListed] = useState(false);
+    const [fresh, setFresh] = useState(-1);
     const end = useRef(null);
+    const talk = useRef(null);
     const box = useRef(null);
     const turn = useRef(0);
     const chat = useRef('');
@@ -77,6 +80,7 @@ const Tutor = ({ id, first, onFirst }) => {
         }
         setPlace(own);
         setMessages(done);
+        setFresh(done.length - 1);
         if (sources.length > 0) {
             setOpen(sources[0]);
         }
@@ -89,6 +93,13 @@ const Tutor = ({ id, first, onFirst }) => {
         }
     };
 
+    const follow = () => {
+        const { scrollHeight, scrollTop, clientHeight } = talk.current;
+        if (scrollHeight - scrollTop - clientHeight < NEAR) {
+            talk.current.scrollTop = scrollHeight;
+        }
+    };
+
     useEffect(showEnd, [messages, isWaiting]);
 
     const openChat = (next) => {
@@ -96,6 +107,7 @@ const Tutor = ({ id, first, onFirst }) => {
         turn.current += 1;
         setPlace(found ? next : '');
         setMessages(found ? found.messages : []);
+        setFresh(-1);
         setIsWaiting(false);
         setError('');
         setText('');
@@ -167,7 +179,7 @@ const Tutor = ({ id, first, onFirst }) => {
             <main className="desk">
                 {isListed && <Chats now={chat.current} onOpen={openChat} onRemove={forget} onClose={() => setIsListed(false)} />}
                 <section className="chat" aria-label="Chat with the tutor" hidden={isListed}>
-                    <div className="talk" role="log">
+                    <div ref={talk} className="talk" role="log">
                         {messages.length === 0 && !isWaiting && (
                             <div className="empty">
                                 <h1>What are you stuck on?</h1>
@@ -181,7 +193,7 @@ const Tutor = ({ id, first, onFirst }) => {
                                     {ele.quote && <Quote quote={ele.quote} />}
                                     {ele.text}
                                 </Box>
-                                : <Reply key={i} message={ele} open={open} onOpen={show} onGrow={i === messages.length - 1 ? showEnd : undefined} />
+                                : <Reply key={i} message={ele} isNew={i === fresh && i === messages.length - 1} open={open} onOpen={show} onGrow={i === messages.length - 1 ? follow : undefined} />
                         ))}
                         {isWaiting && <Thinking />}
                         <div ref={end} />

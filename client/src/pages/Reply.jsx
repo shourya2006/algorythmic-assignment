@@ -3,6 +3,8 @@ import Box from '../doodle/Box';
 import Icon from '../doodle/Icon';
 import Code from './Code';
 import { readParts } from '../parts';
+import { countLetters, cutParts } from '../live';
+import useLive from '../useLive';
 
 const KINDS = {
     answer: 'From the chapter',
@@ -11,14 +13,17 @@ const KINDS = {
     chat: ''
 };
 
-const showWords = (text) => text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((ele, i) => {
+const showInk = (text) => text.split(/(\s+)/).map((ele, i) => (ele.trim() === '' ? ele : <span key={i} className="ink">{ele}</span>));
+
+const showWords = (text, isLive) => text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((ele, i) => {
+    const show = isLive ? showInk : String;
     if (ele.startsWith('`') && ele.length > 2) {
-        return <code key={i}>{ele.slice(1, -1)}</code>;
+        return <code key={i}>{show(ele.slice(1, -1))}</code>;
     }
     if (ele.startsWith('**') && ele.length > 4) {
-        return <strong key={i}>{ele.slice(2, -2)}</strong>;
+        return <strong key={i}>{show(ele.slice(2, -2))}</strong>;
     }
-    return ele;
+    return <Fragment key={i}>{show(ele)}</Fragment>;
 });
 
 const readBlocks = (text) => {
@@ -47,28 +52,29 @@ const readBlocks = (text) => {
     return blocks;
 };
 
-const showBlock = ({ kind, lines }, key) => {
+const showBlock = ({ kind, lines }, key, isLive) => {
     if (kind === 'text') {
-        return <p key={key}>{showWords(lines[0])}</p>;
+        return <p key={key}>{showWords(lines[0], isLive)}</p>;
     }
     if (kind === 'title') {
-        return <p key={key}><strong>{lines[0]}</strong></p>;
+        return <p key={key}><strong>{isLive ? showInk(lines[0]) : lines[0]}</strong></p>;
     }
     const List = kind;
-    return <List key={key}>{lines.map((ele, i) => <li key={i}>{showWords(ele)}</li>)}</List>;
+    return <List key={key}>{lines.map((ele, i) => <li key={i}>{showWords(ele, isLive)}</li>)}</List>;
 };
 
-const showText = (text) => text.split(/(```[\s\S]+?```)/).map((bit, i) => {
+const showText = (text, isLive) => text.split(/(```[\s\S]+?```)/).map((bit, i) => {
     const fence = bit.match(/^```([^\n`]*)\n([\s\S]+)```$/);
     if (fence) {
         return <Code key={i} language={fence[1].trim()} code={fence[2].trimEnd()} />;
     }
-    return readBlocks(bit).map((ele, j) => showBlock(ele, `${i}-${j}`));
+    return readBlocks(bit).map((ele, j) => showBlock(ele, `${i}-${j}`, isLive));
 });
 
-const showPart = ({ text, language, code }, i) => (
+const showPart = ({ title, text, language, code }, i, isLive) => (
     <Fragment key={i}>
-        {showText(text)}
+        {title && <h3 className="idea">{showWords(title, isLive)}</h3>}
+        {showText(text, isLive)}
         {code && <Code language={language} code={code} />}
     </Fragment>
 );
@@ -81,24 +87,27 @@ const namePages = ({ boxes }) => {
     return pages.length === 2 ? `Pages ${pages[0]} and ${pages[1]}` : `Pages ${pages[0]} to ${pages[pages.length - 1]}`;
 };
 
-const Reply = ({ message, open, onOpen, onGrow }) => {
+const Reply = ({ message, isNew, open, onOpen, onGrow }) => {
     const { kind, sources = [] } = message;
+    const parts = readParts(message);
+    const { count, isLive } = useLive(countLetters(parts), isNew, onGrow);
+    const shown = isLive ? cutParts(parts, count) : parts;
     const figure = sources.find((ele) => ele.image);
 
     const body = (
         <>
             {KINDS[kind] && <span className="kind">{KINDS[kind]}</span>}
-            {readParts(message).map(showPart)}
-            {figure && <img className="figure" src={`/${figure.image}`} alt={`${figure.title} from the book`} onLoad={onGrow} />}
+            {shown.map((ele, i) => showPart(ele, i, isLive))}
+            {figure && !isLive && <img className="figure" src={`/${figure.image}`} alt={`${figure.title} from the book`} onLoad={onGrow} />}
         </>
     );
 
     return (
-        <div className={`reply is-${kind}`}>
+        <div className={`reply is-${kind}`} aria-busy={isLive}>
             <span className="face"><Icon name="logo" size={24} /></span>
-            <div className="said">
+            <div className={`said ${isLive ? 'live' : ''} ${isNew ? 'fresh' : ''}`}>
                 {kind === 'hint' ? <Box className="note" color="var(--sun-line)" fill="var(--sun)" seed={4}>{body}</Box> : body}
-                {sources.length > 0 && (
+                {sources.length > 0 && !isLive && (
                     <div className="sources">
                         {sources.map((ele, i) => {
                             const isOpen = Boolean(open) && open.id === ele.id;
