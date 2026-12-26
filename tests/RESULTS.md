@@ -213,12 +213,6 @@ Pages shown: 136, 151
 
 Note: The question at the end gives the answer away: it asks if the height can grow by more than one, and at most one is the answer.
 
-## What failed in round 11
-
-## What failed in round 10
-
-## What failed in round 9
-
 ## What failed in round 8
 
 ### 3. Failed: real question, text
@@ -254,10 +248,6 @@ Note: Not wrong, but too vague. The fact check had stopped a first draft with a 
 Pages shown: 133, 136
 
 Note: The definition is right. Then it says that the height of a leaf is zero or negative depending on how you count. It is 0.
-
-## What failed in round 5
-
-## What failed in round 4
 
 ## What failed in round 3
 

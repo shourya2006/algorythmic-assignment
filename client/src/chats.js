@@ -1,5 +1,4 @@
 const KEY = 'aitutor-chats';
-const OLD_KEY = 'chapter-tutor-chats';
 const MOST = 50;
 
 const isChat = (ele) => {
@@ -12,17 +11,8 @@ const isChat = (ele) => {
     );
 };
 
-const moveOld = () => {
-    const old = localStorage.getItem(OLD_KEY);
-    if (old && !localStorage.getItem(KEY)) {
-        localStorage.removeItem(OLD_KEY);
-        localStorage.setItem(KEY, old);
-    }
-};
-
 const readChats = () => {
     try {
-        moveOld();
         const saved = JSON.parse(localStorage.getItem(KEY));
         return Array.isArray(saved) ? saved.filter(isChat) : [];
     } catch (err) {

@@ -12,9 +12,6 @@ global.localStorage = {
             throw new Error('full');
         }
         box[key] = value;
-    },
-    removeItem: (key) => {
-        delete box[key];
     }
 };
 
@@ -56,21 +53,6 @@ test('a deleted chat is gone and the others stay', async () => {
     );
     removeChat('a');
     assert.deepEqual(readChats(), []);
-});
-
-test('chats saved under the old name are kept', async () => {
-    const { saveChat, readChats } = await load();
-    box['chapter-tutor-chats'] = JSON.stringify([{ id: 'before', time: 1, messages: talk('one') }]);
-    assert.deepEqual(
-        readChats().map((ele) => ele.id),
-        ['before']
-    );
-    assert.deepEqual(Object.keys(box), ['aitutor-chats']);
-    saveChat('after', talk('two'));
-    assert.deepEqual(
-        readChats().map((ele) => ele.id),
-        ['after', 'before']
-    );
 });
 
 test('broken data does not break the page', async () => {

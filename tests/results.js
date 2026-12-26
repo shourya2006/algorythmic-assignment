@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const folder = path.join(__dirname, 'results');
-const countRounds = () => fs.readdirSync(folder).filter((ele) => ele.startsWith('round-')).length;
+const countRounds = () => (fs.existsSync(folder) ? fs.readdirSync(folder).filter((ele) => ele.startsWith('round-')).length : 0);
 const last = Number(process.argv[2]) || countRounds();
 const read = (file, other) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf-8')) : other);
 
@@ -58,6 +58,10 @@ const rounds = [];
 for (let i = 1; i <= last; i++) {
     rounds.push(readRound(i));
 }
+if (rounds.length === 0) {
+    console.log('There are no rounds here yet. Run npm run questions first.');
+    process.exit();
+}
 const now = rounds[rounds.length - 1];
 const before = [];
 rounds.slice(0, -1).forEach(({ round, count, tests }) => {
@@ -75,7 +79,8 @@ const lines = [
 rounds.forEach(({ round, count, tests }) => lines.push(`| ${round} | ${count} of ${tests.length} |`));
 lines.push('', `## Round ${now.round}, the current version`, '');
 now.tests.forEach((ele) => lines.push(...showTest(ele)));
-before.reverse().forEach(({ round, failures }) => {
+const failed = before.reverse().filter((ele) => ele.failures.length > 0);
+failed.forEach(({ round, failures }) => {
     lines.push(`## What failed in round ${round}`, '');
     failures.forEach((ele) => lines.push(...showTest(ele)));
 });

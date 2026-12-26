@@ -6,3 +6,4 @@ dist/
 .DS_Store
 chapter/solutions.json
 .vercel
+tests/results/
